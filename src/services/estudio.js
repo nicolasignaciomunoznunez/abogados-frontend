@@ -1,0 +1,89 @@
+// Un servicio por recurso de la API (como InfraExpert). Devuelven data.
+import { api } from './api';
+
+const d = (p) => p.then((r) => r.data);
+
+export const publico = {
+  estudio: () => d(api.get('/publico/estudio')),
+  areas: () => d(api.get('/publico/areas')),
+  servicios: (area) => d(api.get('/publico/servicios', { params: area ? { area } : {} })),
+  equipo: () => d(api.get('/publico/equipo')),
+  faq: (area) => d(api.get('/publico/faq', { params: area ? { area } : {} })),
+  buscarFaq: (q, area) => d(api.get('/publico/faq/buscar', { params: { q, ...(area ? { area } : {}) } })),
+  feedbackFaq: (id, util, busquedaId) => d(api.post(`/publico/faq/${id}/feedback`, { util, busquedaId })),
+  enviarConsulta: (formData) => d(api.post('/publico/consultas', formData, { timeout: 120000 })),
+  seguimiento: (codigo, t) => d(api.get(`/publico/consultas/${encodeURIComponent(codigo)}`, { params: { t } })),
+  cotizacion: (codigo, t) => d(api.get(`/publico/cotizaciones/${encodeURIComponent(codigo)}`, { params: { t } })),
+  pdfCotizacionUrl: (codigo, t) => `${api.defaults.baseURL}/publico/cotizaciones/${encodeURIComponent(codigo)}/pdf?t=${encodeURIComponent(t)}`,
+  aprobar: (codigo, t, nombre) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/aprobar`, { nombre, aceptaCondiciones: true }, { params: { t } })),
+  rechazar: (codigo, t, motivo) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/rechazar`, { motivo }, { params: { t } })),
+};
+
+export const auth = {
+  olvide: (email) => d(api.post('/auth/olvide-contraseña', { email })),
+  restablecer: (token, password) => d(api.post(`/auth/restablecer-contraseña/${encodeURIComponent(token)}`, { password })),
+  reenviarCodigo: (email) => d(api.post('/auth/reenviar-codigo', { email })),
+  usuarios: (params) => d(api.get('/auth/usuarios', { params })),
+  cambiarRol: (id, nuevoRol) => d(api.put(`/auth/usuarios/${id}/rol`, { nuevoRol })),
+};
+
+export const consultas = {
+  listar: (params) => d(api.get('/consultas', { params })),
+  bandeja: () => d(api.get('/consultas/bandeja')),
+  obtener: (id) => d(api.get(`/consultas/${id}`)),
+  cambiarEstado: (id, estado) => d(api.patch(`/consultas/${id}/estado`, { estado })),
+  asignar: (id, abogadoId) => d(api.patch(`/consultas/${id}/asignar`, { abogadoId })),
+  descartar: (id, motivo) => d(api.post(`/consultas/${id}/descartar`, { motivo })),
+  enviarMensaje: (id, datos) => d(api.post(`/consultas/${id}/mensajes`, datos)),
+  adjuntoUrl: (id, adjuntoId) => `/consultas/${id}/adjuntos/${adjuntoId}`,
+};
+
+export const plantillas = {
+  listar: (params) => d(api.get('/plantillas', { params })),
+  crear: (datos) => d(api.post('/plantillas', datos)),
+  actualizar: (id, datos) => d(api.put(`/plantillas/${id}`, datos)),
+  eliminar: (id) => d(api.delete(`/plantillas/${id}`)),
+  previsualizar: (id, consultaId) => d(api.post(`/plantillas/${id}/previsualizar`, { consultaId })),
+};
+
+export const cotizaciones = {
+  listar: (params) => d(api.get('/cotizaciones', { params })),
+  obtener: (id) => d(api.get(`/cotizaciones/${id}`)),
+  crear: (datos) => d(api.post('/cotizaciones', datos)),
+  actualizar: (id, datos) => d(api.put(`/cotizaciones/${id}`, datos)),
+  agregarItem: (id, item) => d(api.post(`/cotizaciones/${id}/items`, item)),
+  actualizarItem: (id, itemId, item) => d(api.put(`/cotizaciones/${id}/items/${itemId}`, item)),
+  eliminarItem: (id, itemId) => d(api.delete(`/cotizaciones/${id}/items/${itemId}`)),
+  guardarCuotas: (id, cuotas) => d(api.put(`/cotizaciones/${id}/cuotas`, { cuotas })),
+  enviar: (id) => d(api.post(`/cotizaciones/${id}/enviar`)),
+  reenviar: (id) => d(api.post(`/cotizaciones/${id}/reenviar`)),
+  anular: (id, motivo) => d(api.post(`/cotizaciones/${id}/anular`, { motivo })),
+  duplicar: (id) => d(api.post(`/cotizaciones/${id}/duplicar`)),
+  eventos: (id) => d(api.get(`/cotizaciones/${id}/eventos`)),
+  pdfUrl: (id) => `/cotizaciones/${id}/pdf`,
+};
+
+export const catalogo = {
+  areas: () => d(api.get('/catalogo/areas')),
+  crearArea: (datos) => d(api.post('/catalogo/areas', datos)),
+  actualizarArea: (id, datos) => d(api.put(`/catalogo/areas/${id}`, datos)),
+  abogadosArea: (id) => d(api.get(`/catalogo/areas/${id}/abogados`)),
+  asignarAbogadosArea: (id, abogados) => d(api.put(`/catalogo/areas/${id}/abogados`, { abogados })),
+  servicios: (params) => d(api.get('/catalogo/servicios', { params })),
+  crearServicio: (datos) => d(api.post('/catalogo/servicios', datos)),
+  actualizarServicio: (id, datos) => d(api.put(`/catalogo/servicios/${id}`, datos)),
+  desactivarServicio: (id) => d(api.delete(`/catalogo/servicios/${id}`)),
+  faq: (params) => d(api.get('/catalogo/faq', { params })),
+  crearFaq: (datos) => d(api.post('/catalogo/faq', datos)),
+  actualizarFaq: (id, datos) => d(api.put(`/catalogo/faq/${id}`, datos)),
+  eliminarFaq: (id) => d(api.delete(`/catalogo/faq/${id}`)),
+  faqSinRespuesta: (dias) => d(api.get('/catalogo/faq/sin-respuesta', { params: { dias } })),
+  ajustes: () => d(api.get('/catalogo/ajustes')),
+  guardarAjustes: (datos) => d(api.put('/catalogo/ajustes', datos)),
+  equipo: () => d(api.get('/catalogo/equipo')),
+  actualizarEquipo: (id, datos) => d(api.put(`/catalogo/equipo/${id}`, datos)),
+};
+
+export const metricas = {
+  resumen: (params) => d(api.get('/metricas', { params })),
+};

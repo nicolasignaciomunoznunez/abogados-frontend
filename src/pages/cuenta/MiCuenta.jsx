@@ -1,0 +1,73 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { cotizaciones } from '../../services/estudio';
+import { useCarga } from '../../hooks/useCarga';
+import { useAuthStore } from '../../stores/authStore';
+import { ESTADOS_COTIZACION } from '../../domain/cotizaciones';
+import { formatearMonto, formatearFecha } from '../../utils/formato';
+import { Cargando, ErrorCarga, EstadoVacio, Insignia } from '../../components/ui/Basicos';
+import ResumenCotizacion from '../../components/ResumenCotizacion';
+import Modal from '../../components/ui/Modal';
+
+// El cliente con cuenta ve sus cotizaciones (por cuenta o por email). Aprobar se hace con el link del correo.
+export default function MiCuenta() {
+  const { usuario, salir } = useAuthStore();
+  const navegar = useNavigate();
+  const { datos, cargando, error, recargar } = useCarga(() => cotizaciones.listar({ limite: 100 }));
+  const [detalle, setDetalle] = useState(null);
+
+  const abrir = async (id) => {
+    const r = await cotizaciones.obtener(id).catch(() => null);
+    if (r) setDetalle(r.cotizacion);
+  };
+
+  return (
+    <div className="contenedor py-12">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-3xl font-semibold text-primary-900">Hola, {usuario?.nombre}</h1>
+          <p className="text-sm text-secondary-500">{usuario?.email}</p>
+        </div>
+        <div className="flex gap-2">
+          <Link to="/cotizar" className="btn-acento">Nueva consulta</Link>
+          <button type="button" className="btn-secondary" onClick={async () => { await salir(); navegar('/'); }}>Cerrar sesión</button>
+        </div>
+      </div>
+
+      <h2 className="mt-10 font-heading text-xl font-semibold text-primary-900">Mis cotizaciones</h2>
+      <div className="mt-4">
+        {cargando ? <Cargando /> : error ? <ErrorCarga mensaje={error} onReintentar={recargar} /> : !datos.cotizaciones.length ? (
+          <EstadoVacio titulo="Aún no tienes cotizaciones" descripcion="Cuando te enviemos una, aparecerá aquí y en tu correo." />
+        ) : (
+          <ul className="space-y-3">
+            {datos.cotizaciones.map((c) => (
+              <li key={c.id}>
+                <button type="button" onClick={() => abrir(c.id)} className="card flex w-full flex-wrap items-center justify-between gap-3 p-4 text-left hover:border-primary-400">
+                  <span>
+                    <span className="block font-medium text-secondary-900">{c.titulo}</span>
+                    <span className="text-sm text-secondary-500">{c.codigo} · enviada {formatearFecha(c.fechaEnvio)} · vence {formatearFecha(c.fechaVencimiento)}</span>
+                  </span>
+                  <span className="flex items-center gap-3">
+                    <span className="font-semibold">{formatearMonto(c.total, c.moneda)}</span>
+                    <Insignia clase={ESTADOS_COTIZACION[c.estado]?.clase}>{ESTADOS_COTIZACION[c.estado]?.etiqueta}</Insignia>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Modal abierto={!!detalle} onCerrar={() => setDetalle(null)} titulo={detalle?.titulo} antetitulo={detalle?.codigo} ancho="lg">
+        {detalle && (
+          <>
+            <ResumenCotizacion cotizacion={detalle} />
+            {['enviada', 'vista'].includes(detalle.estado) && (
+              <p className="mt-6 rounded-lg bg-acento-50 px-4 py-3 text-sm text-acento-900">Para aprobar o rechazar, usa el botón del correo que te enviamos con esta cotización.</p>
+            )}
+          </>
+        )}
+      </Modal>
+    </div>
+  );
+}

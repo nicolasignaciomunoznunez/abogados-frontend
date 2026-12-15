@@ -1,0 +1,46 @@
+# abogados-frontend
+
+Web pública y panel del estudio de abogados. React 19 + Vite 7 + Tailwind 3, Zustand, axios y React Router. Consume la API de [`abogados-backend`](https://github.com/nicolasignaciomunoznunez/abogados-backend). Despliegue en Vercel (`vercel.json` reescribe todo a `index.html`).
+
+## Puesta en marcha
+
+```bash
+npm install
+npm run dev        # http://localhost:5173, /api va por proxy a http://localhost:8080
+npm test           # Vitest
+npm run lint
+npm run build
+```
+
+En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-backend.onrender.com/api`). La API debe tener esa URL de Vercel en `FRONTEND_URL` para CORS y para armar los links de los correos.
+
+## Pantallas
+
+**Web pública** (`src/pages/sitio`)
+- `/` inicio con el buscador "¿Tienes una duda?" (3 mejores FAQ, "¿Te sirvió?" y "Cotizar este servicio"), áreas y cómo funciona.
+- `/areas`, `/areas/:slug` (servicios con precio de referencia y FAQ del área), `/equipo`, `/dudas`.
+- `/cotizar`: formulario en pasos área → servicio → caso → datos, con adjuntos, consentimiento y campo trampa para bots. Acepta `?servicio=`, `?area=` y `?busqueda=` (desde el buscador).
+- `/seguimiento/:codigo?t=`: estado y conversación sin cuenta.
+- `/cotizacion/:codigo?t=`: la cotización del link del correo, con PDF, aprobar (nombre + aceptación) o rechazar (motivo).
+
+**Cuenta** (`src/pages/cuenta`): ingresar, registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus cotizaciones.
+
+**Panel** (`/panel`, abogado y admin; `src/pages/panel`)
+- Bandeja: abiertas, sin responder primero, con tiempo de espera y semáforo.
+- Consultas con filtros; detalle con conversación, plantillas en un clic (o `/atajo` + Tab), notas internas, estados, descarte, reasignación (admin) y "Crear cotización".
+- Cotizaciones por estado; editor con ítems del catálogo, total en vivo, cuotas, forma de pago, vista previa del PDF, enviar, reenviar, copiar link, duplicar, anular e historial. Editar una enviada pide confirmar porque crea una nueva versión.
+- Plantillas (propias y compartidas). Solo admin: preguntas frecuentes (con búsquedas sin respuesta), catálogo (servicios, áreas y abogados, equipo, ajustes) y métricas.
+
+Los permisos del frontend son solo de interfaz: la seguridad real está en la API.
+
+## Estructura
+
+- `src/services/api.js`: axios con el token Bearer, aviso de servidor lento (Render dormido) y cierre de sesión ante 401.
+- `src/services/estudio.js`: un objeto por recurso de la API.
+- `src/domain/`: estados, etiquetas y cálculos espejo del backend (totales, cuotas, validación del formulario, RUT).
+- `src/components/ui/`: piezas copiadas de InfraExpert (Modal, Campo, DialogoConfirmacion...).
+
+## Pendiente
+
+- Nombre del estudio, áreas, servicios y FAQ reales (hoy vienen del seed de ejemplo y se editan en el panel).
+- Textos legales: política de datos y condiciones generales de la cotización.

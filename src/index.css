@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Tema visual del estudio (mismas reglas que InfraExpert)
+ * -------------------------------------------------------
+ * Paleta en tailwind.config.js:
+ *   primary   -> azul marino (acciones, enlaces, navegación activa)
+ *   acento    -> latón (detalles de marca, nunca para controles)
+ *   secondary -> grises pizarra (texto, bordes, fondos)
+ *   success / warning / error -> estados
+ * Tipografía: Inter para el texto y Source Serif 4 (font-heading) para los títulos.
+ * Clases base: btn-*, card, input, badge, modal-*.
+ *
+ * Móvil: se diseña primero para pantallas de 360-430 px y se amplía con sm:/lg:.
+ * Las zonas táctiles miden al menos 44 px y los campos usan 16 px de letra en
+ * móvil para que iOS no haga zoom al enfocarlos.
+ */
+
+@layer base {
+  html {
+    @apply font-sans text-secondary-800 antialiased;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button, a, [role='button'] {
+    touch-action: manipulation;
+  }
+
+  /* iOS hace zoom en campos con letra menor a 16 px */
+  @media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']), select, textarea {
+      font-size: 16px;
+    }
+  }
+
+  /* Pantallas táctiles: campos y botones de solo icono con área mínima de 44 px */
+  @media (pointer: coarse) {
+    select,
+    input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']) {
+      min-height: 44px;
+    }
+    button:has(> svg:only-child) {
+      min-width: 40px;
+      min-height: 40px;
+    }
+  }
+
+  body {
+    margin: 0;
+    @apply bg-secondary-50;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-heading tracking-tight;
+  }
+
+  /*
+   * Foco visible al navegar con teclado: anillo azul en cualquier elemento que no
+   * defina el suyo. No aparece al hacer clic con el mouse (:focus-visible).
+   */
+  :focus-visible {
+    outline: 2px solid theme('colors.primary.500');
+    outline-offset: 2px;
+  }
+
+  /* Contenedores que reciben foco solo por programa (diálogos, <main>) no muestran anillo */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
+  ::selection {
+    @apply bg-primary-100 text-primary-900;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply min-h-[44px] lg:min-h-[40px] inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-primary-600 text-white shadow-sm hover:bg-primary-700 focus-visible:ring-primary-500;
+  }
+  .btn-secondary {
+    @apply btn border border-secondary-300 bg-white text-secondary-700 hover:bg-secondary-50 focus-visible:ring-primary-500;
+  }
+  .btn-acento {
+    @apply btn bg-acento-500 text-white shadow-sm hover:bg-acento-600 focus-visible:ring-acento-400;
+  }
+  .btn-ghost {
+    @apply btn text-secondary-700 hover:bg-secondary-100 focus-visible:ring-primary-500;
+  }
+  .btn-danger {
+    @apply btn bg-error-600 text-white shadow-sm hover:bg-error-700 focus-visible:ring-error-500;
+  }
+
+  .card {
+    @apply rounded-xl border border-secondary-200 bg-white;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-secondary-300 bg-white px-4 py-2.5 text-sm text-secondary-800 placeholder-secondary-400 transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20;
+  }
+
+  /* Modal: pantalla completa en móvil, ventana centrada desde sm. Ver components/ui/Modal.jsx */
+  /* !m-0: dentro de un contenedor space-y-* heredaba un margen superior y quedaba desplazado */
+  .modal-backdrop {
+    @apply fixed inset-0 z-50 !m-0 flex items-stretch justify-center bg-secondary-900/60 sm:items-center sm:p-6;
+  }
+  .modal-panel {
+    @apply flex w-full flex-col overflow-hidden bg-white h-[100dvh] sm:h-auto sm:max-h-[90vh] sm:rounded-xl sm:shadow-xl;
+  }
+  /* Panel de confirmación: siempre ventana pequeña centrada, también en móvil */
+  .modal-panel-chico {
+    @apply w-full max-w-md rounded-xl bg-white p-5 sm:p-6 shadow-xl;
+  }
+
+  .input-error {
+    @apply border-error-400 bg-error-50 focus:border-error-500 focus:ring-error-500/20;
+  }
+
+  /* Tarjeta de métrica (número grande + etiqueta), pensada para grillas de 2 columnas en móvil */
+  .stat-card {
+    @apply card p-4 sm:px-5 sm:py-4;
+  }
+
+  /* Encabezado de página, sin tarjeta: título a la izquierda y acciones a la derecha
+     (debajo y a ancho completo en móvil). Ver components/ui/EncabezadoPagina.jsx */
+  .page-header {
+    @apply flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .contenedor {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  .etiqueta {
+    @apply mb-1.5 block text-[13px] font-semibold text-secondary-700;
+  }
+
+  .tabla {
+    @apply w-full text-left text-sm;
+  }
+  .tabla th {
+    @apply border-b border-secondary-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-secondary-500;
+  }
+  .tabla td {
+    @apply border-b border-secondary-100 px-3 py-2.5 align-top;
+  }
+}
