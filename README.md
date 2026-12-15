@@ -12,7 +12,7 @@ npm run lint
 npm run build
 ```
 
-En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-backend.onrender.com/api`). La API debe tener esa URL de Vercel en `FRONTEND_URL` para CORS y para armar los links de los correos.
+En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-backend.onrender.com/api`). En la API, esa URL de Vercel va en `CORS_ORIGINS` (CORS) y en `FRONTEND_URL` (links de los correos).
 
 ## Pantallas
 
