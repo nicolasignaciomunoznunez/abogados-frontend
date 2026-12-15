@@ -3,7 +3,7 @@ import { publico } from '../services/estudio';
 
 // Nombre del estudio y áreas: se piden una vez y se reutilizan en toda la web
 export const useEstudioStore = create((set, get) => ({
-  estudio: { nombre: 'Estudio Jurídico', horasRespuesta: 24 },
+  estudio: { nombre: 'DJN Abogados', horasRespuesta: 24 },
   areas: [],
   cargado: false,
   cargar: async () => {
