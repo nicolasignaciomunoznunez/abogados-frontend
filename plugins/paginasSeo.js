@@ -46,8 +46,11 @@ export default function paginasSeo() {
 
       for (const ruta of Object.keys(SEO)) {
         const carpeta = path.join(salida, ruta);
+        const pagina = htmlDePagina(html, ruta, sitio);
         fs.mkdirSync(carpeta, { recursive: true });
-        fs.writeFileSync(path.join(carpeta, 'index.html'), htmlDePagina(html, ruta, sitio));
+        fs.writeFileSync(path.join(carpeta, 'index.html'), pagina);
+        // Cloudflare Pages solo sirve /ruta sin redirigir a /ruta/ (y a otra canónica) si existe ruta.html
+        fs.writeFileSync(`${carpeta}.html`, pagina);
       }
 
       const robots = ['User-agent: *', 'Disallow: /panel', 'Disallow: /mi-cuenta', 'Disallow: /seguimiento/', 'Disallow: /cotizacion/'];

@@ -129,6 +129,7 @@ export default function Cotizar() {
 
   if (resultado) {
     const { codigo, token } = resultado.seguimiento;
+    const fallidos = resultado.adjuntosFallidos || [];
     return (
       <div className="contenedor max-w-2xl py-16 text-center">
         <span aria-hidden="true" className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success-100 text-2xl text-success-700">✓</span>
@@ -136,7 +137,14 @@ export default function Cotizar() {
         <p className="mt-2 text-secondary-600">
           Tu código es <strong className="text-secondary-900">{codigo}</strong>. Te enviamos un correo de confirmación
           y un abogado te responderá dentro de {estudio.horasRespuesta} horas hábiles.
+          {' '}Si no ves el correo en unos minutos, revisa la carpeta de spam.
         </p>
+        {fallidos.length > 0 && (
+          <p role="alert" className="mt-4 rounded-lg bg-error-50 px-4 py-3 text-sm text-error-700">
+            Tu consulta quedó registrada, pero no pudimos guardar: {fallidos.join(', ')}. Avísale al abogado
+            desde la página de tu consulta y te dirá cómo enviarlo.
+          </p>
+        )}
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <Link to={`/seguimiento/${codigo}?t=${token}`} className="btn-primary">Ver el estado de mi consulta</Link>
           {estudio.agendaDisponible && <Link to={`/agendar?consulta=${codigo}&t=${token}`} className="btn-secondary">Agendar una reunión</Link>}

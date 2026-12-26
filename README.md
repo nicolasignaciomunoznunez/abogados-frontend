@@ -1,6 +1,6 @@
 # abogados-frontend
 
-Web pública y panel del estudio de abogados. React 19 + Vite 7 + Tailwind 3, Zustand, axios y React Router. Consume la API de [`abogados-backend`](https://github.com/nicolasignaciomunoznunez/abogados-backend). Despliegue en Vercel (`vercel.json` reescribe todo a `index.html`).
+Web pública y panel del estudio de abogados. React 19 + Vite 7 + Tailwind 3, Zustand, axios y React Router. Consume la API de [`abogados-backend`](https://github.com/nicolasignaciomunoznunez/abogados-backend). Despliegue en Cloudflare Pages, gratis (build `npm run build`, salida `dist`; sin `404.html` sirve la app en cualquier ruta). También funciona en Vercel (`vercel.json`), pero su plan gratis no permite uso comercial.
 
 ## Puesta en marcha
 
@@ -12,7 +12,7 @@ npm run lint
 npm run build
 ```
 
-En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-backend.onrender.com/api`). En la API, esa URL de Vercel va en `CORS_ORIGINS` (CORS) y en `CLIENT_URL` (links de los correos).
+En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-backend.onrender.com/api`). En la API, la URL de esta web va en `CORS_ORIGINS` (CORS) y en `CLIENT_URL` (links de los correos).
 
 ## Pantallas
 
@@ -46,7 +46,7 @@ Los permisos del frontend son solo de interfaz: la seguridad real está en la AP
 - `src/services/api.js`: axios con el token Bearer, aviso de servidor lento (Render dormido) y cierre de sesión ante 401.
 - `src/services/estudio.js`: un objeto por recurso de la API.
 - `src/domain/`: estados, etiquetas y cálculos espejo del backend (totales, cuotas, validación del formulario, RUT).
-- `plugins/paginasSeo.js`: en el build crea un HTML con título y descripción propios por cada página de `src/domain/seo.js`, más `robots.txt` y `sitemap.xml` (dominio: `VITE_SITE_URL` o el de producción de Vercel).
+- `plugins/paginasSeo.js`: en el build crea un HTML con título y descripción propios por cada página de `src/domain/seo.js`, más `robots.txt` y `sitemap.xml` (dominio: `VITE_SITE_URL` o, en Vercel, el de producción).
 - `src/components/ui/`: piezas copiadas de InfraExpert (Modal, Campo, DialogoConfirmacion...).
 
 ## Pendiente
