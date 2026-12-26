@@ -8,6 +8,7 @@ import { ESTADOS_COTIZACION } from '../../domain/cotizaciones';
 import { formatearMonto, formatearFecha, formatearFechaHora } from '../../utils/formato';
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
 import ResumenCotizacion from '../../components/ResumenCotizacion';
+import AbonoCliente from '../../components/sitio/AbonoCliente';
 import Modal, { PieModal } from '../../components/ui/Modal';
 import Campo from '../../components/ui/Campo';
 import Spinner from '../../components/ui/Spinner';
@@ -17,7 +18,7 @@ export default function CotizacionCliente() {
   const { codigo } = useParams();
   const [params] = useSearchParams();
   const t = params.get('t') || '';
-  const { datos, cargando, error, setDatos } = useCarga(() => publico.cotizacion(codigo, t), [codigo, t]);
+  const { datos, cargando, error, setDatos, recargar } = useCarga(() => publico.cotizacion(codigo, t), [codigo, t]);
   const [modal, setModal] = useState(null); // 'aprobar' | 'rechazar'
   const [nombre, setNombre] = useState('');
   const [acepta, setAcepta] = useState(false);
@@ -89,6 +90,9 @@ export default function CotizacionCliente() {
           Aprobada por {c.aprobadaPorNombre} el {formatearFechaHora(c.fechaRespuesta)}. Tu abogado te contactará para los siguientes pasos.
         </p>
       )}
+      {c.estado === 'aprobada' && (
+        <AbonoCliente codigo={codigo} t={t} abono={c.abono} resultado={params.get('pago')} onActualizar={() => recargar({ silenciosa: true })} />
+      )}
       {c.estado === 'rechazada' && <p className="mt-6 rounded-lg bg-secondary-100 px-4 py-3 text-sm text-secondary-700">Registramos que no seguirás con esta cotización. Gracias por avisarnos.</p>}
       {c.estado === 'vencida' && <p className="mt-6 rounded-lg bg-warning-50 px-4 py-3 text-sm text-warning-800">Esta cotización venció. Responde el correo y te enviamos una actualizada.</p>}
       {c.estado === 'anulada' && <p className="mt-6 rounded-lg bg-secondary-100 px-4 py-3 text-sm text-secondary-700">Esta cotización fue anulada por el estudio.</p>}
@@ -108,7 +112,7 @@ export default function CotizacionCliente() {
         <form id="form-respuesta" onSubmit={responder} className="space-y-4">
           {modal === 'aprobar' ? (
             <>
-              <p className="text-sm text-secondary-600">Al aprobar aceptas los honorarios ({formatearMonto(c.total, c.moneda)}), la forma de pago y las condiciones de esta cotización. Guardamos tu nombre, la fecha y la IP como registro.</p>
+              <p className="text-sm text-secondary-600">Al aprobar aceptas los honorarios ({formatearMonto(c.total, c.moneda)}), la forma de pago y las condiciones de esta cotización.{c.abono?.disponible ? ` Después podrás pagar el primer abono (${formatearMonto(c.abono.monto)}) con Webpay.` : ''} Guardamos tu nombre, la fecha y la IP como registro.</p>
               <Campo id="nombre-aprueba" etiqueta="Tu nombre completo">
                 <input id="nombre-aprueba" className="input" autoComplete="name" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={120} data-autofocus />
               </Campo>

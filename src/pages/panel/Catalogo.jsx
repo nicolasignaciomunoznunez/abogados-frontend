@@ -329,6 +329,8 @@ const ETIQUETAS_AJUSTE = {
   'cotizaciones.validezDias': 'Validez por defecto de una cotización (días)',
   'cotizaciones.condiciones': 'Condiciones generales (se copian a cada cotización)',
   'cotizaciones.retencionPorcentaje': 'Retención informativa (%)',
+  'pagos.valorUf': 'Valor de la UF de hoy (en pesos)',
+  'pagos.valorUfFecha': 'Fecha del valor UF',
 };
 
 function Ajustes() {
