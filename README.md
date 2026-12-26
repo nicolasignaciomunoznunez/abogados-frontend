@@ -22,6 +22,8 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 - `/cotizar`: formulario en pasos área → servicio → caso → datos, con adjuntos, consentimiento y campo trampa para bots. Acepta `?servicio=`, `?area=` y `?busqueda=` (desde el buscador).
 - `/seguimiento/:codigo?t=`: estado y conversación sin cuenta.
 - `/cotizacion/:codigo?t=`: la cotización del link del correo, con PDF, aprobar (nombre + aceptación) o rechazar (motivo).
+- `/agendar`: elegir modalidad, abogado (o el primero disponible) y hora, sin cuenta. Con `?consulta=&t=` toma los datos de la consulta. El enlace del menú aparece solo si algún abogado tiene su agenda activa.
+- `/reunion/:codigo?t=`: ver, cambiar de hora o cancelar la reunión desde el correo.
 
 **Cuenta** (`src/pages/cuenta`): ingresar, registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus cotizaciones.
 
@@ -29,6 +31,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 - Bandeja: abiertas, sin responder primero, con tiempo de espera y semáforo.
 - Consultas con filtros; detalle con conversación, plantillas en un clic (o `/atajo` + Tab), notas internas, estados, descarte, reasignación (admin) y "Crear cotización".
 - Cotizaciones por estado; editor con ítems del catálogo, total en vivo, cuotas, forma de pago, vista previa del PDF, enviar, reenviar, copiar link, duplicar, anular e historial. Editar una enviada pide confirmar porque crea una nueva versión.
+- Agenda: reuniones próximas, pasadas y canceladas (cambiar hora, link o cancelar avisa al cliente) y "Mis horarios" (días y horas, modalidades, link de la sala, bloqueos). Admin puede ver y configurar la de todos. Las horas se muestran siempre en hora de Chile.
 - Plantillas (propias y compartidas). Solo admin: preguntas frecuentes (con búsquedas sin respuesta), catálogo (servicios, áreas y abogados, equipo, ajustes) y métricas.
 
 Los permisos del frontend son solo de interfaz: la seguridad real está en la API.

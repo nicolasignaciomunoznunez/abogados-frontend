@@ -14,6 +14,8 @@ const Dudas = lazy(() => import('./pages/sitio/Dudas'));
 const Cotizar = lazy(() => import('./pages/sitio/Cotizar'));
 const Seguimiento = lazy(() => import('./pages/sitio/Seguimiento'));
 const CotizacionCliente = lazy(() => import('./pages/sitio/CotizacionCliente'));
+const Agendar = lazy(() => import('./pages/sitio/Agendar'));
+const ReunionCliente = lazy(() => import('./pages/sitio/ReunionCliente'));
 const NoEncontrada = lazy(() => import('./pages/sitio/NoEncontrada'));
 
 // Cuenta
@@ -29,6 +31,8 @@ const ListaConsultas = lazy(() => import('./pages/panel/ListaConsultas'));
 const DetalleConsulta = lazy(() => import('./pages/panel/DetalleConsulta'));
 const ListaCotizaciones = lazy(() => import('./pages/panel/ListaCotizaciones'));
 const EditorCotizacion = lazy(() => import('./pages/panel/EditorCotizacion'));
+const Agenda = lazy(() => import('./pages/panel/Agenda'));
+const HorariosAgenda = lazy(() => import('./pages/panel/HorariosAgenda'));
 const Plantillas = lazy(() => import('./pages/panel/Plantillas'));
 const Catalogo = lazy(() => import('./pages/panel/Catalogo'));
 const PreguntasFrecuentes = lazy(() => import('./pages/panel/PreguntasFrecuentes'));
@@ -50,6 +54,8 @@ export default function App() {
           <Route path="cotizar" element={<Cotizar />} />
           <Route path="seguimiento/:codigo" element={<Seguimiento />} />
           <Route path="cotizacion/:codigo" element={<CotizacionCliente />} />
+          <Route path="agendar" element={<Agendar />} />
+          <Route path="reunion/:codigo" element={<ReunionCliente />} />
           <Route path="ingresar" element={<Ingresar />} />
           <Route path="registro" element={<Registro />} />
           <Route path="olvide-contrasena" element={<OlvideContrasena />} />
@@ -64,6 +70,8 @@ export default function App() {
           <Route path="consultas/:id" element={<DetalleConsulta />} />
           <Route path="cotizaciones" element={<ListaCotizaciones />} />
           <Route path="cotizaciones/:id" element={<EditorCotizacion />} />
+          <Route path="agenda" element={<Agenda />} />
+          <Route path="agenda/horarios" element={<HorariosAgenda />} />
           <Route path="plantillas" element={<Plantillas />} />
           <Route path="faq" element={<RutaProtegida roles={ADMIN}><PreguntasFrecuentes /></RutaProtegida>} />
           <Route path="catalogo" element={<RutaProtegida roles={ADMIN}><Catalogo /></RutaProtegida>} />

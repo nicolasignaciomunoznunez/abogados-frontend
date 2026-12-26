@@ -13,6 +13,7 @@ import { formatearFechaHora, formatearBytes, formatearMonto, duracion } from '..
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
 import DialogoConfirmacion from '../../components/ui/DialogoConfirmacion';
 import Modal, { PieModal } from '../../components/ui/Modal';
+import ReunionesConsulta from '../../components/panel/ReunionesConsulta';
 import RedactorRespuesta from '../../components/panel/RedactorRespuesta';
 
 const AUTOR = { abogado: 'Abogado', cliente: 'Cliente', sistema: 'Automático' };
@@ -176,6 +177,8 @@ export default function DetalleConsulta() {
             ) : <p className="mt-1 text-secondary-500">Todavía no hay cotizaciones.</p>}
             {!cerrada && <button type="button" className="btn-acento mt-3 w-full" onClick={crearCotizacion} disabled={ocupado}>Crear cotización</button>}
           </section>
+
+          <ReunionesConsulta consultaId={c.id} />
 
           {(transicionesPermitidas.length > 0 || !cerrada) && (
             <section className="card space-y-2 p-4 text-sm">

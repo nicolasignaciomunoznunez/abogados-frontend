@@ -59,7 +59,10 @@ export default function Inicio() {
       <section className="contenedor py-16 text-center">
         <h2 className="font-heading text-3xl font-semibold text-primary-900">¿Listo para contarnos tu caso?</h2>
         <p className="mt-2 text-secondary-600">La primera evaluación y la cotización no tienen costo.</p>
-        <Link to="/cotizar" className="btn-acento mt-6 px-8">Cotiza tu caso</Link>
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link to="/cotizar" className="btn-acento px-8">Cotiza tu caso</Link>
+          {estudio.agendaDisponible && <Link to="/agendar" className="btn-secondary px-8">Agendar una reunión</Link>}
+        </div>
       </section>
     </>
   );
