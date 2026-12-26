@@ -33,6 +33,7 @@ export default {
           800: '#62482f',
           900: '#523d2a',
         },
+        whatsapp: { 600: '#0e7f43', 700: '#0a6334' },
         secondary: colors.slate,
         success: colors.green,
         warning: colors.amber,

@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { useEstudioStore } from '../../stores/estudioStore';
 import { useAuthStore, esEstudio } from '../../stores/authStore';
+import BotonWhatsapp from './BotonWhatsapp';
 
 export function Logo({ nombre, claro = false }) {
   return (
@@ -19,8 +20,12 @@ export function Logo({ nombre, claro = false }) {
 const ENLACES = [
   { a: '/areas', texto: 'Áreas' },
   { a: '/equipo', texto: 'Equipo' },
+  { a: '/calculadoras', texto: 'Calculadoras' },
   { a: '/dudas', texto: 'Preguntas frecuentes' },
 ];
+
+// Estas páginas traen su propio botón de WhatsApp (con el código del caso cuando existe)
+const CON_BOTON_PROPIO = /^\/(cotizar|seguimiento|cotizacion)(\/|$)/;
 
 export default function LayoutSitio() {
   const { estudio, areas, cargar } = useEstudioStore();
@@ -31,6 +36,8 @@ export default function LayoutSitio() {
   useEffect(() => { cargar(); }, [cargar]);
   useEffect(() => { setMenu(false); window.scrollTo(0, 0); }, [pathname]);
 
+  // "Agendar" aparece solo si algún abogado recibe reservas
+  const enlaces = estudio.agendaDisponible ? [...ENLACES, { a: '/agendar', texto: 'Agendar reunión' }] : ENLACES;
   const cuenta = usuario ? (esEstudio(usuario) ? '/panel' : '/mi-cuenta') : '/ingresar';
 
   return (
@@ -39,8 +46,8 @@ export default function LayoutSitio() {
       <header className="sticky top-0 z-40 border-b border-secondary-200 bg-white/95 backdrop-blur">
         <div className="contenedor flex h-16 items-center justify-between gap-4">
           <Link to="/" aria-label={`${estudio.nombre}, inicio`}><Logo nombre={estudio.nombre} /></Link>
-          <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
-            {ENLACES.map((e) => (
+          <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
+            {enlaces.map((e) => (
               <NavLink key={e.a} to={e.a} className={({ isActive }) => clsx('rounded-lg px-3 py-2 text-sm font-medium', isActive ? 'text-primary-800' : 'text-secondary-600 hover:text-primary-800')}>
                 {e.texto}
               </NavLink>
@@ -50,7 +57,7 @@ export default function LayoutSitio() {
             </Link>
             <Link to="/cotizar" className="btn-acento ml-2">Cotiza tu caso</Link>
           </nav>
-          <button type="button" className="btn-ghost md:hidden" aria-expanded={menu} aria-controls="menu-movil" onClick={() => setMenu(!menu)}>
+          <button type="button" className="btn-ghost lg:hidden" aria-expanded={menu} aria-controls="menu-movil" onClick={() => setMenu(!menu)}>
             <span className="sr-only">Menú</span>
             <svg aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" d={menu ? 'M6 18L18 6M6 6l12 12' : 'M4 7h16M4 12h16M4 17h16'} />
@@ -58,9 +65,9 @@ export default function LayoutSitio() {
           </button>
         </div>
         {menu && (
-          <nav id="menu-movil" aria-label="Principal" className="border-t border-secondary-200 bg-white md:hidden">
+          <nav id="menu-movil" aria-label="Principal" className="border-t border-secondary-200 bg-white lg:hidden">
             <div className="contenedor flex flex-col py-2">
-              {ENLACES.map((e) => <Link key={e.a} to={e.a} className="py-3 text-secondary-700">{e.texto}</Link>)}
+              {enlaces.map((e) => <Link key={e.a} to={e.a} className="py-3 text-secondary-700">{e.texto}</Link>)}
               <Link to={cuenta} className="py-3 text-secondary-700">{usuario ? 'Mi cuenta' : 'Ingresar'}</Link>
               <Link to="/cotizar" className="btn-acento my-2">Cotiza tu caso</Link>
             </div>
@@ -88,6 +95,9 @@ export default function LayoutSitio() {
             <p className="text-sm font-semibold text-white">Atención</p>
             <ul className="mt-3 space-y-2 text-sm">
               <li><Link className="hover:text-white" to="/cotizar">Cotiza tu caso</Link></li>
+              <li><Link className="hover:text-white" to="/calculadoras/finiquito">Calculadora de finiquito</Link></li>
+              <li><Link className="hover:text-white" to="/calculadoras/pension-de-alimentos">Calculadora de pensión de alimentos</Link></li>
+              {estudio.agendaDisponible && <li><Link className="hover:text-white" to="/agendar">Agendar reunión</Link></li>}
               <li><Link className="hover:text-white" to="/dudas">Preguntas frecuentes</Link></li>
               <li><Link className="hover:text-white" to="/ingresar">Acceso clientes y equipo</Link></li>
             </ul>
@@ -97,6 +107,8 @@ export default function LayoutSitio() {
           © {new Date().getFullYear()} {estudio.nombre}. La información de esta web es referencial y no constituye asesoría legal.
         </div>
       </footer>
+
+      {!CON_BOTON_PROPIO.test(pathname) && <BotonWhatsapp flotante />}
     </div>
   );
 }

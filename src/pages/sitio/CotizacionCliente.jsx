@@ -8,16 +8,18 @@ import { ESTADOS_COTIZACION } from '../../domain/cotizaciones';
 import { formatearMonto, formatearFecha, formatearFechaHora } from '../../utils/formato';
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
 import ResumenCotizacion from '../../components/ResumenCotizacion';
+import AbonoCliente from '../../components/sitio/AbonoCliente';
 import Modal, { PieModal } from '../../components/ui/Modal';
 import Campo from '../../components/ui/Campo';
 import Spinner from '../../components/ui/Spinner';
+import BotonWhatsapp from '../../components/sitio/BotonWhatsapp';
 
 // Página del link de la cotización: se ve sin login, se aprueba escribiendo el nombre o se rechaza con motivo
 export default function CotizacionCliente() {
   const { codigo } = useParams();
   const [params] = useSearchParams();
   const t = params.get('t') || '';
-  const { datos, cargando, error, setDatos } = useCarga(() => publico.cotizacion(codigo, t), [codigo, t]);
+  const { datos, cargando, error, setDatos, recargar } = useCarga(() => publico.cotizacion(codigo, t), [codigo, t]);
   const [modal, setModal] = useState(null); // 'aprobar' | 'rechazar'
   const [nombre, setNombre] = useState('');
   const [acepta, setAcepta] = useState(false);
@@ -76,8 +78,9 @@ export default function CotizacionCliente() {
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <a href={publico.pdfCotizacionUrl(codigo, t)} className="btn-secondary" target="_blank" rel="noreferrer">Descargar PDF</a>
+        <BotonWhatsapp codigo={c.codigo} texto="Consultar por WhatsApp" />
         {c.puedeResponder && (
-          <div className="flex gap-3 sm:ml-auto [&>*]:flex-1">
+          <div className="flex gap-3 sm:ml-auto [&>*]:flex-1 sm:[&>*]:flex-none">
             <button type="button" className="btn-secondary" onClick={() => { setModal('rechazar'); setErrorModal(null); }}>Rechazar</button>
             <button type="button" className="btn-acento" onClick={() => { setModal('aprobar'); setErrorModal(null); }}>Aprobar cotización</button>
           </div>
@@ -85,9 +88,19 @@ export default function CotizacionCliente() {
       </div>
 
       {c.estado === 'aprobada' && (
-        <p className="mt-6 rounded-lg bg-success-50 px-4 py-3 text-sm text-success-800">
-          Aprobada por {c.aprobadaPorNombre} el {formatearFechaHora(c.fechaRespuesta)}. Tu abogado te contactará para los siguientes pasos.
-        </p>
+        <div className="mt-6 rounded-lg bg-success-50 px-4 py-3 text-sm text-success-800">
+          <p>Aprobada por {c.aprobadaPorNombre} el {formatearFechaHora(c.fechaRespuesta)}. Tu abogado te contactará para los siguientes pasos.</p>
+          {/* Solo viene al aprobar; después, el link está en el correo de confirmación */}
+          {c.linkCaso && (
+            <>
+              <p className="mt-1">Ya puedes seguir los avances, documentos y fechas de tu caso en línea. También te mandamos el link por correo.</p>
+              <a href={c.linkCaso} className="btn-primary mt-3">Ver mi caso</a>
+            </>
+          )}
+        </div>
+      )}
+      {c.estado === 'aprobada' && (
+        <AbonoCliente codigo={codigo} t={t} abono={c.abono} resultado={params.get('pago')} onActualizar={() => recargar({ silenciosa: true })} />
       )}
       {c.estado === 'rechazada' && <p className="mt-6 rounded-lg bg-secondary-100 px-4 py-3 text-sm text-secondary-700">Registramos que no seguirás con esta cotización. Gracias por avisarnos.</p>}
       {c.estado === 'vencida' && <p className="mt-6 rounded-lg bg-warning-50 px-4 py-3 text-sm text-warning-800">Esta cotización venció. Responde el correo y te enviamos una actualizada.</p>}
@@ -108,7 +121,7 @@ export default function CotizacionCliente() {
         <form id="form-respuesta" onSubmit={responder} className="space-y-4">
           {modal === 'aprobar' ? (
             <>
-              <p className="text-sm text-secondary-600">Al aprobar aceptas los honorarios ({formatearMonto(c.total, c.moneda)}), la forma de pago y las condiciones de esta cotización. Guardamos tu nombre, la fecha y la IP como registro.</p>
+              <p className="text-sm text-secondary-600">Al aprobar aceptas los honorarios ({formatearMonto(c.total, c.moneda)}), la forma de pago y las condiciones de esta cotización.{c.abono?.disponible ? ` Después podrás pagar el primer abono (${formatearMonto(c.abono.monto)}) con Webpay.` : ''} Guardamos tu nombre, la fecha y la IP como registro.</p>
               <Campo id="nombre-aprueba" etiqueta="Tu nombre completo">
                 <input id="nombre-aprueba" className="input" autoComplete="name" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={120} data-autofocus />
               </Campo>

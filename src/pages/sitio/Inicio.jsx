@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import BuscadorDudas from '../../components/sitio/BuscadorDudas';
+import TarjetasCalculadoras from '../../components/calculadoras/TarjetasCalculadoras';
 import { useEstudioStore } from '../../stores/estudioStore';
 
 const PASOS = [
@@ -41,6 +42,12 @@ export default function Inicio() {
         </div>
       </section>
 
+      <section className="contenedor pb-16">
+        <h2 className="font-heading text-3xl font-semibold text-primary-900">Calculadoras gratis</h2>
+        <p className="mt-2 text-secondary-600">Sin registro y con los valores vigentes en Chile.</p>
+        <div className="mt-8"><TarjetasCalculadoras /></div>
+      </section>
+
       <section className="bg-secondary-50">
         <div className="contenedor py-16">
           <h2 className="font-heading text-3xl font-semibold text-primary-900">Cómo funciona</h2>
@@ -59,7 +66,10 @@ export default function Inicio() {
       <section className="contenedor py-16 text-center">
         <h2 className="font-heading text-3xl font-semibold text-primary-900">¿Listo para contarnos tu caso?</h2>
         <p className="mt-2 text-secondary-600">La primera evaluación y la cotización no tienen costo.</p>
-        <Link to="/cotizar" className="btn-acento mt-6 px-8">Cotiza tu caso</Link>
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link to="/cotizar" className="btn-acento px-8">Cotiza tu caso</Link>
+          {estudio.agendaDisponible && <Link to="/agendar" className="btn-secondary px-8">Agendar una reunión</Link>}
+        </div>
       </section>
     </>
   );

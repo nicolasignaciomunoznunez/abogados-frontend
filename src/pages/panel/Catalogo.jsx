@@ -325,10 +325,16 @@ function Equipo() {
 // ---------- Ajustes ----------
 const ETIQUETAS_AJUSTE = {
   'estudio.nombre': 'Nombre del estudio',
+  'contacto.whatsapp': 'WhatsApp del estudio (botón de la web)',
   'consultas.horasRespuesta': 'Horas para responder (promesa del acuse)',
   'cotizaciones.validezDias': 'Validez por defecto de una cotización (días)',
   'cotizaciones.condiciones': 'Condiciones generales (se copian a cada cotización)',
   'cotizaciones.retencionPorcentaje': 'Retención informativa (%)',
+  'pagos.valorUf': 'Valor de la UF de hoy (en pesos)',
+  'pagos.valorUfFecha': 'Fecha del valor UF',
+  'calculadoras.ingresoMinimo': 'Calculadoras: ingreso mínimo',
+  'calculadoras.ingresoMinimoReducido': 'Calculadoras: ingreso mínimo, menores de 18 y mayores de 65',
+  'calculadoras.ingresoMinimoDesde': 'Calculadoras: ingreso mínimo vigente desde',
 };
 
 function Ajustes() {

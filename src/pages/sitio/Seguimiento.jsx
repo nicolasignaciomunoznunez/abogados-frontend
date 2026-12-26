@@ -1,16 +1,24 @@
+import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { publico } from '../../services/estudio';
+import { mensajeError } from '../../services/api';
 import { useCarga } from '../../hooks/useCarga';
+import { useEstudioStore } from '../../stores/estudioStore';
 import { ESTADO_PARA_CLIENTE } from '../../domain/consultas';
 import { formatearFechaHora, formatearBytes } from '../../utils/formato';
 import { Cargando, ErrorCarga } from '../../components/ui/Basicos';
+import Spinner from '../../components/ui/Spinner';
+import BotonWhatsapp from '../../components/sitio/BotonWhatsapp';
+
+const CERRADAS = ['cerrada_perdida', 'descartada'];
 
 export default function Seguimiento() {
   const { codigo } = useParams();
   const [params] = useSearchParams();
   const t = params.get('t') || '';
-  const { datos, cargando, error } = useCarga(() => publico.seguimiento(codigo, t), [codigo, t]);
+  const agendaDisponible = useEstudioStore((s) => s.estudio.agendaDisponible);
+  const { datos, cargando, error, recargar } = useCarga(() => publico.seguimiento(codigo, t), [codigo, t]);
 
   if (cargando) return <Cargando />;
   if (error) {
@@ -35,6 +43,9 @@ export default function Seguimiento() {
           <div><dt className="text-secondary-500">Servicio</dt><dd>{consulta.servicio || '-'}</dd></div>
           <div><dt className="text-secondary-500">Abogado</dt><dd>{consulta.abogado || 'Por asignar'}</dd></div>
         </dl>
+        {agendaDisponible && !CERRADAS.includes(consulta.estado) && (
+          <Link to={`/agendar?consulta=${encodeURIComponent(codigo)}&t=${encodeURIComponent(t)}`} className="btn-secondary mt-4">Agendar una reunión</Link>
+        )}
       </div>
 
       <h2 className="mt-8 font-heading text-xl font-semibold text-primary-900">Conversación</h2>
@@ -53,7 +64,42 @@ export default function Seguimiento() {
           </li>
         ))}
       </ol>
-      <p className="mt-6 text-sm text-secondary-500">Para agregar información, responde al correo que te enviamos indicando el código {consulta.codigo}.</p>
+      {!CERRADAS.includes(consulta.estado) && <EscribirMensaje codigo={codigo} t={t} onEnviado={() => recargar({ silenciosa: true })} />}
+      <BotonWhatsapp codigo={consulta.codigo} className="mt-3" />
     </div>
+  );
+}
+
+function EscribirMensaje({ codigo, t, onEnviado }) {
+  const [cuerpo, setCuerpo] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [aviso, setAviso] = useState(null); // { ok, texto }
+
+  const enviar = async (e) => {
+    e.preventDefault();
+    if (!cuerpo.trim()) return;
+    setEnviando(true);
+    setAviso(null);
+    try {
+      const r = await publico.escribirMensaje(codigo, t, cuerpo.trim());
+      setCuerpo('');
+      setAviso({ ok: true, texto: r.message });
+      onEnviado();
+    } catch (err) {
+      setAviso({ ok: false, texto: mensajeError(err, 'No pudimos enviar tu mensaje. Intenta nuevamente.') });
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <form onSubmit={enviar} className="card mt-6 p-4">
+      <label htmlFor="mensaje" className="etiqueta">Responder o agregar información</label>
+      <textarea id="mensaje" rows={4} maxLength={5000} className="input" value={cuerpo} onChange={(e) => setCuerpo(e.target.value)} />
+      {aviso && <p role={aviso.ok ? 'status' : 'alert'} className={clsx('mt-2 text-sm', aviso.ok ? 'text-success-700' : 'text-error-700')}>{aviso.texto}</p>}
+      <button type="submit" className="btn-primary mt-3" disabled={enviando || !cuerpo.trim()}>
+        {enviando && <Spinner className="h-4 w-4" />}Enviar mensaje
+      </button>
+    </form>
   );
 }

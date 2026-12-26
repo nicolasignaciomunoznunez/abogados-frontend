@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { cotizaciones } from '../../services/estudio';
+import { casos, cotizaciones } from '../../services/estudio';
 import { descargarBlob, mensajeError } from '../../services/api';
 import { useCarga } from '../../hooks/useCarga';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
@@ -16,6 +16,7 @@ import DialogoConfirmacion from '../../components/ui/DialogoConfirmacion';
 import Modal, { PieModal } from '../../components/ui/Modal';
 import Campo from '../../components/ui/Campo';
 import Spinner from '../../components/ui/Spinner';
+import AbonoPanel from '../../components/panel/AbonoPanel';
 import ItemsCotizacion from '../../components/panel/ItemsCotizacion';
 
 const CAMPOS = ['titulo', 'nombreCliente', 'emailCliente', 'rutCliente', 'descripcionCaso', 'moneda', 'formaPago', 'porcentajeLitis',
@@ -146,6 +147,12 @@ export default function EditorCotizacion() {
     if (r) navegar(`/panel/cotizaciones/${r.cotizacion.id}`);
   };
 
+  const abrirCaso = async () => {
+    if (datos.casoId) { navegar(`/panel/casos/${datos.casoId}`); return; }
+    const r = await ejecutar(() => casos.abrir(c.id), { editar: false });
+    if (r) navegar(`/panel/casos/${r.caso.id}`);
+  };
+
   const anular = async (e) => {
     e.preventDefault();
     const r = await ejecutar(() => cotizaciones.anular(c.id, motivoAnular.trim() || undefined), { editar: false });
@@ -186,8 +193,9 @@ export default function EditorCotizacion() {
         {c.estado === 'borrador' && (
           <button type="button" className="btn-acento" onClick={enviar} disabled={ocupado || !!datos.errorParaEnviar} title={datos.errorParaEnviar || ''}>Enviar al cliente</button>
         )}
+        {c.estado === 'aprobada' && <button type="button" className="btn-primary" onClick={abrirCaso} disabled={ocupado}>{datos.casoId ? 'Ir al caso' : 'Abrir el caso'}</button>}
         {ESTADOS_ABIERTOS.includes(c.estado) && <button type="button" className="btn-secondary" onClick={reenviar} disabled={ocupado}>Reenviar correo</button>}
-        {datos.linkCliente && <button type="button" className="btn-secondary" onClick={copiarLink}>Copiar link del cliente</button>}
+        {datos.linkCliente && <button type="button" className="btn-secondary" onClick={copiarLink}>{c.estado === 'aprobada' ? 'Copiar link de pago' : 'Copiar link del cliente'}</button>}
         <button type="button" className="btn-secondary" onClick={verPdf}>Vista previa PDF</button>
         <button type="button" className="btn-secondary" onClick={duplicar} disabled={ocupado}>Duplicar</button>
         {!final && <button type="button" className="btn-ghost text-error-700" onClick={() => setAnulando(true)}>Anular</button>}
@@ -312,6 +320,7 @@ export default function EditorCotizacion() {
               <div className="flex justify-between"><dt className="text-secondary-500">Área</dt><dd>{c.areaNombre || '-'}</dd></div>
             </dl>
           </section>
+          {c.estado === 'aprobada' && datos.abono && <AbonoPanel abono={datos.abono} />}
           <section className="card p-4 text-sm">
             <h2 className="font-semibold text-secondary-900">Historial</h2>
             <ol className="mt-3 space-y-3 border-l border-secondary-200 pl-4">

@@ -20,15 +20,23 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 - `/` inicio con el buscador "¿Tienes una duda?" (3 mejores FAQ, "¿Te sirvió?" y "Cotizar este servicio"), áreas y cómo funciona.
 - `/areas`, `/areas/:slug` (servicios con precio de referencia y FAQ del área), `/equipo`, `/dudas`.
 - `/cotizar`: formulario en pasos área → servicio → caso → datos, con adjuntos, consentimiento y campo trampa para bots. Acepta `?servicio=`, `?area=` y `?busqueda=` (desde el buscador).
-- `/seguimiento/:codigo?t=`: estado y conversación sin cuenta.
-- `/cotizacion/:codigo?t=`: la cotización del link del correo, con PDF, aprobar (nombre + aceptación) o rechazar (motivo).
+- `/calculadoras`, `/calculadoras/finiquito`, `/calculadoras/pension-de-alimentos`: cálculo en el navegador (`src/domain/calculadoras.js`, con feriados legales en `fechas.js`) y botón "Cotizar este caso", que llega a `/cotizar` con el resumen escrito. UF, UTM e ingreso mínimo vienen de `GET /publico/indicadores`; `INDICADORES_RESPALDO` se usa si la API no responde.
+- `/seguimiento/:codigo?t=`: estado y conversación sin cuenta, con un cuadro para responder o agregar información.
+- Botón de WhatsApp: flotante en la web y dentro de `/cotizar`, `/seguimiento` y `/cotizacion`, donde el mensaje ya lleva el código del caso. El número se edita en Catálogo y ajustes; vacío, no aparece.
+- `/cotizacion/:codigo?t=`: la cotización del link del correo, con PDF, aprobar (nombre + aceptación) o rechazar (motivo). Una vez aprobada, el primer abono se paga ahí mismo con Webpay (`AbonoCliente`); al volver, `&pago=` indica el resultado.
+- `/caso/:codigo?t=`: portal del caso (avances, documentos y próximas fechas) por el link del correo. Con cuenta es `/mi-cuenta/casos/:id`; ambos usan `components/PortalCaso.jsx`.
+- `/agendar`: elegir modalidad, abogado (o el primero disponible) y hora, sin cuenta. Con `?consulta=&t=` toma los datos de la consulta. El enlace del menú aparece solo si algún abogado tiene su agenda activa.
+- `/reunion/:codigo?t=`: ver, cambiar de hora o cancelar la reunión desde el correo.
 
-**Cuenta** (`src/pages/cuenta`): ingresar, registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus cotizaciones.
+**Cuenta** (`src/pages/cuenta`): ingresar, registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus casos y cotizaciones.
 
 **Panel** (`/panel`, abogado y admin; `src/pages/panel`)
-- Bandeja: abiertas, sin responder primero, con tiempo de espera y semáforo.
+- Bandeja: abiertas, sin responder primero, con tiempo de espera y semáforo; marca las que tienen un mensaje nuevo del cliente y se actualiza sola cada minuto.
 - Consultas con filtros; detalle con conversación, plantillas en un clic (o `/atajo` + Tab), notas internas, estados, descarte, reasignación (admin) y "Crear cotización".
+- Asistente con IA (solo si la API trae `iaDisponible`): "Sugerir con IA" rellena la respuesta y "Sugerir cotización con IA" propone un borrador. Muestra qué revisar y el texto exacto que recibió la IA; siempre envía el abogado.
 - Cotizaciones por estado; editor con ítems del catálogo, total en vivo, cuotas, forma de pago, vista previa del PDF, enviar, reenviar, copiar link, duplicar, anular e historial. Editar una enviada pide confirmar porque crea una nueva versión.
+- Casos: lista por próxima fecha; detalle para cargar avances, documentos y fechas (visibles o internos, con aviso por correo opcional), estado, tribunal y rol, y el link del cliente (enviar, copiar o cambiar).
+- Agenda: reuniones próximas, pasadas y canceladas (cambiar hora, link o cancelar avisa al cliente) y "Mis horarios" (días y horas, modalidades, link de la sala, bloqueos). Admin puede ver y configurar la de todos. Las horas se muestran siempre en hora de Chile.
 - Plantillas (propias y compartidas). Solo admin: preguntas frecuentes (con búsquedas sin respuesta), catálogo (servicios, áreas y abogados, equipo, ajustes) y métricas.
 
 Los permisos del frontend son solo de interfaz: la seguridad real está en la API.
@@ -38,6 +46,7 @@ Los permisos del frontend son solo de interfaz: la seguridad real está en la AP
 - `src/services/api.js`: axios con el token Bearer, aviso de servidor lento (Render dormido) y cierre de sesión ante 401.
 - `src/services/estudio.js`: un objeto por recurso de la API.
 - `src/domain/`: estados, etiquetas y cálculos espejo del backend (totales, cuotas, validación del formulario, RUT).
+- `plugins/paginasSeo.js`: en el build crea un HTML con título y descripción propios por cada página de `src/domain/seo.js`, más `robots.txt` y `sitemap.xml` (dominio: `VITE_SITE_URL` o el de producción de Vercel).
 - `src/components/ui/`: piezas copiadas de InfraExpert (Modal, Campo, DialogoConfirmacion...).
 
 ## Pendiente

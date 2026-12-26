@@ -8,12 +8,16 @@ import { useCarga } from '../../hooks/useCarga';
 import { useAuthStore, esAdmin } from '../../stores/authStore';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { ESTADOS_CONSULTA, URGENCIAS, ETIQUETA_TRANSICION } from '../../domain/consultas';
+import { enlaceWhatsappCliente } from '../../domain/whatsapp';
+import { useEstudioStore } from '../../stores/estudioStore';
 import { ESTADOS_COTIZACION } from '../../domain/cotizaciones';
 import { formatearFechaHora, formatearBytes, formatearMonto, duracion } from '../../utils/formato';
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
 import DialogoConfirmacion from '../../components/ui/DialogoConfirmacion';
 import Modal, { PieModal } from '../../components/ui/Modal';
+import ReunionesConsulta from '../../components/panel/ReunionesConsulta';
 import RedactorRespuesta from '../../components/panel/RedactorRespuesta';
+import CotizacionIA from '../../components/panel/CotizacionIA';
 
 const AUTOR = { abogado: 'Abogado', cliente: 'Cliente', sistema: 'Automático' };
 
@@ -22,6 +26,7 @@ export default function DetalleConsulta() {
   const navegar = useNavigate();
   const usuario = useAuthStore((s) => s.usuario);
   const admin = esAdmin(usuario);
+  const nombreEstudio = useEstudioStore((s) => s.estudio.nombre);
   const { datos, cargando, error, recargar, setDatos } = useCarga(() => consultas.obtener(id), [id]);
   const cots = useCarga(() => cotizaciones.listar({ consultaId: id, limite: 20 }), [id]);
   const equipo = useCarga(() => (admin ? catalogo.equipo() : Promise.resolve({ equipo: [] })), [admin]);
@@ -29,10 +34,12 @@ export default function DetalleConsulta() {
   const [descartando, setDescartando] = useState(false);
   const [motivo, setMotivo] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [cotizandoIA, setCotizandoIA] = useState(false);
 
   if (cargando) return <Cargando />;
   if (error) return <ErrorCarga mensaje={error} onReintentar={recargar} />;
-  const { consulta: c, mensajes, adjuntos, transicionesPermitidas } = datos;
+  const { consulta: c, mensajes, adjuntos, transicionesPermitidas, iaDisponible } = datos;
+  const whatsapp = enlaceWhatsappCliente(c, nombreEstudio);
   const cerrada = ['cerrada_ganada', 'cerrada_perdida', 'descartada'].includes(c.estado);
 
   const accion = async (fn, exito) => {
@@ -131,7 +138,7 @@ export default function DetalleConsulta() {
             </article>
           ))}
 
-          {!cerrada && <RedactorRespuesta consulta={c} onEnviado={(r) => { setDatos((d) => ({ ...d, consulta: { ...d.consulta, ...r.consulta } })); recargar({ silenciosa: true }); }} />}
+          {!cerrada && <RedactorRespuesta consulta={c} conIA={iaDisponible} onEnviado={(r) => { setDatos((d) => ({ ...d, consulta: { ...d.consulta, ...r.consulta } })); recargar({ silenciosa: true }); }} />}
         </div>
 
         <aside className="space-y-4">
@@ -147,6 +154,8 @@ export default function DetalleConsulta() {
               <div><dt className="inline text-secondary-500">Urgencia: </dt><dd className={clsx('inline', URGENCIAS[c.urgencia]?.clase)}>{URGENCIAS[c.urgencia]?.etiqueta}</dd></div>
               {c.motivoDescarte && <div><dt className="inline text-secondary-500">Motivo de descarte: </dt><dd className="inline">{c.motivoDescarte}</dd></div>}
             </dl>
+            {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-whatsapp mt-3 w-full">Escribir por WhatsApp</a>}
+            {c.telefono && c.estado === 'nueva' && <p className="mt-2 text-xs text-secondary-500">Si lo contactas por teléfono o WhatsApp, usa &quot;{ETIQUETA_TRANSICION.respondida}&quot; para sacarla de las pendientes.</p>}
           </section>
 
           <section className="card p-4 text-sm">
@@ -175,7 +184,10 @@ export default function DetalleConsulta() {
               </ul>
             ) : <p className="mt-1 text-secondary-500">Todavía no hay cotizaciones.</p>}
             {!cerrada && <button type="button" className="btn-acento mt-3 w-full" onClick={crearCotizacion} disabled={ocupado}>Crear cotización</button>}
+            {!cerrada && iaDisponible && <button type="button" className="btn-secondary mt-2 w-full" onClick={() => setCotizandoIA(true)} disabled={ocupado}>Sugerir cotización con IA</button>}
           </section>
+
+          <ReunionesConsulta consultaId={c.id} />
 
           {(transicionesPermitidas.length > 0 || !cerrada) && (
             <section className="card space-y-2 p-4 text-sm">
@@ -196,6 +208,7 @@ export default function DetalleConsulta() {
           <textarea id="motivo" rows={3} className="input" value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={300} data-autofocus />
         </form>
       </Modal>
+      {cotizandoIA && <CotizacionIA consultaId={c.id} onCerrar={() => setCotizandoIA(false)} />}
       <DialogoConfirmacion {...dialogo} />
     </div>
   );

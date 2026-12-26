@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { consultas } from '../../services/estudio';
@@ -8,9 +9,17 @@ import { Cargando, ErrorCarga, EstadoVacio, Insignia } from '../../components/ui
 import EncabezadoPagina from '../../components/ui/EncabezadoPagina';
 import Semaforo from '../../components/panel/Semaforo';
 
+const CADA_MS = 60000;
+
 // Bandeja: consultas abiertas, las sin responder primero y ordenadas por tiempo de espera
 export default function Bandeja() {
   const { datos, cargando, error, recargar } = useCarga(() => consultas.bandeja());
+
+  // Las consultas nuevas aparecen solas mientras la bandeja está a la vista
+  useEffect(() => {
+    const id = setInterval(() => { if (!document.hidden) recargar({ silenciosa: true }); }, CADA_MS);
+    return () => clearInterval(id);
+  }, [recargar]);
 
   return (
     <div className="space-y-6">
@@ -42,6 +51,7 @@ export default function Bandeja() {
                   <p className="truncate text-sm text-secondary-600">{c.descripcion}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs sm:justify-end">
+                  {c.clienteEscribio && <Insignia clase="bg-acento-100 text-acento-800">Mensaje nuevo</Insignia>}
                   <span className={URGENCIAS[c.urgencia]?.clase}>Urgencia {URGENCIAS[c.urgencia]?.etiqueta.toLowerCase()}</span>
                   <span className="text-secondary-500">{c.areaNombre || 'Sin área'}</span>
                   <span className="text-secondary-500">{c.abogadoNombre || 'Sin asignar'}</span>

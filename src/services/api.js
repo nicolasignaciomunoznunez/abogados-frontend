@@ -3,7 +3,8 @@ import axios from 'axios';
 // En desarrollo /api (proxy de Vite). En Vercel, VITE_API_URL apunta a Render.
 export const API_URL = import.meta.env.VITE_API_URL || '/api';
 
-export const api = axios.create({ baseURL: API_URL, timeout: 30000 });
+// Render Free tarda cerca de un minuto en despertar: con menos espera, la primera visita fallaría
+export const api = axios.create({ baseURL: API_URL, timeout: 90000 });
 
 const CLAVE_SESION = 'sesion-estudio';
 
@@ -42,6 +43,15 @@ const terminar = (config) => {
   }
 };
 
+// Mientras el servidor despierta puede cortar la conexión o responder 502/503. Las lecturas
+// se reintentan solas; los envíos no, para no duplicar una consulta o un pago.
+const PAUSAS_REINTENTO = [2000, 5000, 10000];
+const puedeReintentar = (error) => {
+  const { config, response, code } = error;
+  if (!config || config.method !== 'get' || ['ECONNABORTED', 'ERR_CANCELED'].includes(code)) return false;
+  return (config.__intentos || 0) < PAUSAS_REINTENTO.length && (!response || [502, 503, 504].includes(response.status));
+};
+
 // Un 401 fuera de /auth y /publico significa sesión vencida: cerrar y llevar al ingreso
 api.interceptors.response.use(
   (r) => {
@@ -50,6 +60,12 @@ api.interceptors.response.use(
   },
   async (error) => {
     terminar(error.config);
+    if (puedeReintentar(error)) {
+      const intento = error.config.__intentos || 0;
+      error.config.__intentos = intento + 1;
+      await new Promise((listo) => setTimeout(listo, PAUSAS_REINTENTO[intento]));
+      return api(error.config);
+    }
     const url = error.config?.url || '';
     if (error.response?.status === 401 && !url.startsWith('/auth') && !url.startsWith('/publico')) {
       const { useAuthStore } = await import('../stores/authStore');
