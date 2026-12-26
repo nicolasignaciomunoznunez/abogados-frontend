@@ -89,6 +89,9 @@
   .btn-acento {
     @apply btn bg-acento-500 text-white shadow-sm hover:bg-acento-600 focus-visible:ring-acento-400;
   }
+  .btn-whatsapp {
+    @apply btn bg-whatsapp-600 text-white shadow-sm hover:bg-whatsapp-700 focus-visible:ring-whatsapp-600;
+  }
   .btn-ghost {
     @apply btn text-secondary-700 hover:bg-secondary-100 focus-visible:ring-primary-500;
   }

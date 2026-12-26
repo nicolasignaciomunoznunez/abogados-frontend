@@ -5,6 +5,7 @@ import { useCarga } from '../../hooks/useCarga';
 import { ESTADO_PARA_CLIENTE } from '../../domain/consultas';
 import { formatearFechaHora, formatearBytes } from '../../utils/formato';
 import { Cargando, ErrorCarga } from '../../components/ui/Basicos';
+import BotonWhatsapp from '../../components/sitio/BotonWhatsapp';
 
 export default function Seguimiento() {
   const { codigo } = useParams();
@@ -54,6 +55,7 @@ export default function Seguimiento() {
         ))}
       </ol>
       <p className="mt-6 text-sm text-secondary-500">Para agregar información, responde al correo que te enviamos indicando el código {consulta.codigo}.</p>
+      <BotonWhatsapp codigo={consulta.codigo} className="mt-3" />
     </div>
   );
 }
