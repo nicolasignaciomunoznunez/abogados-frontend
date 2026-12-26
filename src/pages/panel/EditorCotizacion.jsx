@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { cotizaciones } from '../../services/estudio';
+import { casos, cotizaciones } from '../../services/estudio';
 import { descargarBlob, mensajeError } from '../../services/api';
 import { useCarga } from '../../hooks/useCarga';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
@@ -147,6 +147,12 @@ export default function EditorCotizacion() {
     if (r) navegar(`/panel/cotizaciones/${r.cotizacion.id}`);
   };
 
+  const abrirCaso = async () => {
+    if (datos.casoId) { navegar(`/panel/casos/${datos.casoId}`); return; }
+    const r = await ejecutar(() => casos.abrir(c.id), { editar: false });
+    if (r) navegar(`/panel/casos/${r.caso.id}`);
+  };
+
   const anular = async (e) => {
     e.preventDefault();
     const r = await ejecutar(() => cotizaciones.anular(c.id, motivoAnular.trim() || undefined), { editar: false });
@@ -187,6 +193,7 @@ export default function EditorCotizacion() {
         {c.estado === 'borrador' && (
           <button type="button" className="btn-acento" onClick={enviar} disabled={ocupado || !!datos.errorParaEnviar} title={datos.errorParaEnviar || ''}>Enviar al cliente</button>
         )}
+        {c.estado === 'aprobada' && <button type="button" className="btn-primary" onClick={abrirCaso} disabled={ocupado}>{datos.casoId ? 'Ir al caso' : 'Abrir el caso'}</button>}
         {ESTADOS_ABIERTOS.includes(c.estado) && <button type="button" className="btn-secondary" onClick={reenviar} disabled={ocupado}>Reenviar correo</button>}
         {datos.linkCliente && <button type="button" className="btn-secondary" onClick={copiarLink}>{c.estado === 'aprobada' ? 'Copiar link de pago' : 'Copiar link del cliente'}</button>}
         <button type="button" className="btn-secondary" onClick={verPdf}>Vista previa PDF</button>

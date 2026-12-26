@@ -19,6 +19,22 @@ export const publico = {
   aprobar: (codigo, t, nombre) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/aprobar`, { nombre, aceptaCondiciones: true }, { params: { t } })),
   rechazar: (codigo, t, motivo) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/rechazar`, { motivo }, { params: { t } })),
   pagarAbono: (codigo, t) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/pagar`, null, { params: { t } })),
+  caso: (codigo, t) => d(api.get(`/publico/casos/${encodeURIComponent(codigo)}`, { params: { t } })),
+  documentoCasoUrl: (codigo, documentoId) => `/publico/casos/${encodeURIComponent(codigo)}/documentos/${documentoId}`,
+};
+
+export const casos = {
+  listar: (params) => d(api.get('/casos', { params })),
+  obtener: (id) => d(api.get(`/casos/${id}`)),
+  abrir: (cotizacionId) => d(api.post('/casos', { cotizacionId })),
+  actualizar: (id, datos) => d(api.put(`/casos/${id}`, datos)),
+  enviarLink: (id, renovar = false) => d(api.post(`/casos/${id}/enviar-link`, { renovar })),
+  // parte: 'avances' | 'documentos' | 'fechas'. Todas devuelven el caso completo.
+  agregarParte: (id, parte, datos) => d(api.post(`/casos/${id}/${parte}`, datos)),
+  editarParte: (id, parte, parteId, datos) => d(api.put(`/casos/${id}/${parte}/${parteId}`, datos)),
+  eliminarParte: (id, parte, parteId) => d(api.delete(`/casos/${id}/${parte}/${parteId}`)),
+  subirDocumentos: (id, formData) => d(api.post(`/casos/${id}/documentos`, formData, { timeout: 120000 })),
+  documentoUrl: (id, documentoId) => `/casos/${id}/documentos/${documentoId}`,
 };
 
 export const auth = {

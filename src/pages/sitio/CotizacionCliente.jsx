@@ -88,9 +88,16 @@ export default function CotizacionCliente() {
       </div>
 
       {c.estado === 'aprobada' && (
-        <p className="mt-6 rounded-lg bg-success-50 px-4 py-3 text-sm text-success-800">
-          Aprobada por {c.aprobadaPorNombre} el {formatearFechaHora(c.fechaRespuesta)}. Tu abogado te contactará para los siguientes pasos.
-        </p>
+        <div className="mt-6 rounded-lg bg-success-50 px-4 py-3 text-sm text-success-800">
+          <p>Aprobada por {c.aprobadaPorNombre} el {formatearFechaHora(c.fechaRespuesta)}. Tu abogado te contactará para los siguientes pasos.</p>
+          {/* Solo viene al aprobar; después, el link está en el correo de confirmación */}
+          {c.linkCaso && (
+            <>
+              <p className="mt-1">Ya puedes seguir los avances, documentos y fechas de tu caso en línea. También te mandamos el link por correo.</p>
+              <a href={c.linkCaso} className="btn-primary mt-3">Ver mi caso</a>
+            </>
+          )}
+        </div>
       )}
       {c.estado === 'aprobada' && (
         <AbonoCliente codigo={codigo} t={t} abono={c.abono} resultado={params.get('pago')} onActualizar={() => recargar({ silenciosa: true })} />
