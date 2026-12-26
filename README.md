@@ -29,6 +29,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 **Panel** (`/panel`, abogado y admin; `src/pages/panel`)
 - Bandeja: abiertas, sin responder primero, con tiempo de espera y semáforo.
 - Consultas con filtros; detalle con conversación, plantillas en un clic (o `/atajo` + Tab), notas internas, estados, descarte, reasignación (admin) y "Crear cotización".
+- Asistente con IA (solo si la API trae `iaDisponible`): "Sugerir con IA" rellena la respuesta y "Sugerir cotización con IA" propone un borrador. Muestra qué revisar y el texto exacto que recibió la IA; siempre envía el abogado.
 - Cotizaciones por estado; editor con ítems del catálogo, total en vivo, cuotas, forma de pago, vista previa del PDF, enviar, reenviar, copiar link, duplicar, anular e historial. Editar una enviada pide confirmar porque crea una nueva versión.
 - Plantillas (propias y compartidas). Solo admin: preguntas frecuentes (con búsquedas sin respuesta), catálogo (servicios, áreas y abogados, equipo, ajustes) y métricas.
 

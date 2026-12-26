@@ -14,6 +14,7 @@ import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
 import DialogoConfirmacion from '../../components/ui/DialogoConfirmacion';
 import Modal, { PieModal } from '../../components/ui/Modal';
 import RedactorRespuesta from '../../components/panel/RedactorRespuesta';
+import CotizacionIA from '../../components/panel/CotizacionIA';
 
 const AUTOR = { abogado: 'Abogado', cliente: 'Cliente', sistema: 'Automático' };
 
@@ -29,10 +30,11 @@ export default function DetalleConsulta() {
   const [descartando, setDescartando] = useState(false);
   const [motivo, setMotivo] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [cotizandoIA, setCotizandoIA] = useState(false);
 
   if (cargando) return <Cargando />;
   if (error) return <ErrorCarga mensaje={error} onReintentar={recargar} />;
-  const { consulta: c, mensajes, adjuntos, transicionesPermitidas } = datos;
+  const { consulta: c, mensajes, adjuntos, transicionesPermitidas, iaDisponible } = datos;
   const cerrada = ['cerrada_ganada', 'cerrada_perdida', 'descartada'].includes(c.estado);
 
   const accion = async (fn, exito) => {
@@ -131,7 +133,7 @@ export default function DetalleConsulta() {
             </article>
           ))}
 
-          {!cerrada && <RedactorRespuesta consulta={c} onEnviado={(r) => { setDatos((d) => ({ ...d, consulta: { ...d.consulta, ...r.consulta } })); recargar({ silenciosa: true }); }} />}
+          {!cerrada && <RedactorRespuesta consulta={c} conIA={iaDisponible} onEnviado={(r) => { setDatos((d) => ({ ...d, consulta: { ...d.consulta, ...r.consulta } })); recargar({ silenciosa: true }); }} />}
         </div>
 
         <aside className="space-y-4">
@@ -175,6 +177,7 @@ export default function DetalleConsulta() {
               </ul>
             ) : <p className="mt-1 text-secondary-500">Todavía no hay cotizaciones.</p>}
             {!cerrada && <button type="button" className="btn-acento mt-3 w-full" onClick={crearCotizacion} disabled={ocupado}>Crear cotización</button>}
+            {!cerrada && iaDisponible && <button type="button" className="btn-secondary mt-2 w-full" onClick={() => setCotizandoIA(true)} disabled={ocupado}>Sugerir cotización con IA</button>}
           </section>
 
           {(transicionesPermitidas.length > 0 || !cerrada) && (
@@ -196,6 +199,7 @@ export default function DetalleConsulta() {
           <textarea id="motivo" rows={3} className="input" value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={300} data-autofocus />
         </form>
       </Modal>
+      {cotizandoIA && <CotizacionIA consultaId={c.id} onCerrar={() => setCotizandoIA(false)} />}
       <DialogoConfirmacion {...dialogo} />
     </div>
   );
