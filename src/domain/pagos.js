@@ -1,0 +1,27 @@
+// Pago del primer abono con Webpay Plus
+
+// Qué decirle al cliente cuando vuelve sin haber pagado (?pago=ESTADO)
+export const RESULTADOS_PAGO = {
+  rechazado: 'Tu banco rechazó el pago y no se hizo ningún cobro. Puedes intentar de nuevo o usar otra tarjeta.',
+  anulado: 'El pago no se completó y no se hizo ningún cobro. Puedes intentarlo cuando quieras.',
+  expirado: 'Se acabó el tiempo para pagar y no se hizo ningún cobro. Puedes intentar de nuevo.',
+};
+
+export const TIPOS_PAGO = {
+  VD: 'Débito', VP: 'Prepago', VN: 'Crédito', VC: 'Crédito en cuotas', SI: 'Crédito, 3 cuotas sin interés',
+  S2: 'Crédito, 2 cuotas sin interés', NC: 'Crédito, cuotas sin interés',
+};
+
+// Webpay se abre enviando el token por POST: un link normal no sirve
+export const irAWebpay = ({ url, token }) => {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = url;
+  const campo = document.createElement('input');
+  campo.type = 'hidden';
+  campo.name = 'token_ws';
+  campo.value = token;
+  form.appendChild(campo);
+  document.body.appendChild(form);
+  form.submit();
+};

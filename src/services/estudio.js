@@ -17,6 +17,7 @@ export const publico = {
   pdfCotizacionUrl: (codigo, t) => `${api.defaults.baseURL}/publico/cotizaciones/${encodeURIComponent(codigo)}/pdf?t=${encodeURIComponent(t)}`,
   aprobar: (codigo, t, nombre) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/aprobar`, { nombre, aceptaCondiciones: true }, { params: { t } })),
   rechazar: (codigo, t, motivo) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/rechazar`, { motivo }, { params: { t } })),
+  pagarAbono: (codigo, t) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/pagar`, null, { params: { t } })),
 };
 
 export const auth = {
