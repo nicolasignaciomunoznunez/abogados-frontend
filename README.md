@@ -17,7 +17,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 ## Pantallas
 
 **Web pública** (`src/pages/sitio`)
-- `/` inicio con el buscador "¿Tienes una duda?" (3 mejores FAQ, "¿Te sirvió?" y "Cotizar este servicio"), áreas y cómo funciona.
+- `/` inicio con carrusel de fotos (`components/sitio/Carrusel.jsx`, láminas en `Inicio.jsx`), el buscador "¿Tienes una duda?" (3 mejores FAQ, "¿Te sirvió?" y "Cotizar este servicio"), áreas y cómo funciona.
 - `/areas`, `/areas/:slug` (servicios con precio de referencia y FAQ del área), `/equipo`, `/dudas`.
 - `/cotizar`: formulario en pasos área → servicio → caso → datos, con adjuntos, consentimiento y campo trampa para bots. Acepta `?servicio=`, `?area=` y `?busqueda=` (desde el buscador).
 - `/calculadoras`, `/calculadoras/finiquito`, `/calculadoras/pension-de-alimentos`: cálculo en el navegador (`src/domain/calculadoras.js`, con feriados legales en `fechas.js`) y botón "Cotizar este caso", que llega a `/cotizar` con el resumen escrito. UF, UTM e ingreso mínimo vienen de `GET /publico/indicadores`; `INDICADORES_RESPALDO` se usa si la API no responde.
@@ -27,6 +27,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 - `/caso/:codigo?t=`: portal del caso (avances, documentos y próximas fechas) por el link del correo. Con cuenta es `/mi-cuenta/casos/:id`; ambos usan `components/PortalCaso.jsx`.
 - `/agendar`: elegir modalidad, abogado (o el primero disponible) y hora, sin cuenta. Con `?consulta=&t=` toma los datos de la consulta. El enlace del menú aparece solo si algún abogado tiene su agenda activa.
 - `/reunion/:codigo?t=`: ver, cambiar de hora o cancelar la reunión desde el correo.
+- Fotos en `public/img` (autores en `CREDITOS.md`); cada área usa `areas/<slug>.webp` y, si no está en `domain/imagenes.js`, `general.webp`.
 
 **Cuenta** (`src/pages/cuenta`): ingresar, registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus casos y cotizaciones.
 
