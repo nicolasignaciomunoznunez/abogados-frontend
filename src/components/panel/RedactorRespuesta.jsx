@@ -5,6 +5,8 @@ import { plantillas as apiPlantillas, consultas as apiConsultas } from '../../se
 import { mensajeError } from '../../services/api';
 import { useCarga } from '../../hooks/useCarga';
 import Spinner from '../ui/Spinner';
+import AvisosIA from './AvisosIA';
+import SugerirRespuestaIA from './SugerirRespuestaIA';
 
 const TIPOS = { consulta: 'Respuesta', cotizacion: 'Cotización', seguimiento: 'Seguimiento', rechazo: 'Rechazo', acuse: 'Acuse' };
 
@@ -12,7 +14,7 @@ const TIPOS = { consulta: 'Respuesta', cotizacion: 'Cotización', seguimiento: '
  * Responder en un clic: elige una plantilla (o escribe /atajo), se rellenan las variables
  * con los datos de la consulta y se envía. También sirve para notas internas.
  */
-export default function RedactorRespuesta({ consulta, onEnviado }) {
+export default function RedactorRespuesta({ consulta, onEnviado, conIA = false }) {
   const { datos } = useCarga(() => apiPlantillas.listar());
   const [plantillaId, setPlantillaId] = useState(null);
   const [asunto, setAsunto] = useState('');
@@ -20,6 +22,7 @@ export default function RedactorRespuesta({ consulta, onEnviado }) {
   const [interno, setInterno] = useState(false);
   const [cargandoPlantilla, setCargandoPlantilla] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [sugerencia, setSugerencia] = useState(null);
 
   const disponibles = useMemo(
     () => (datos?.plantillas || []).filter((p) => p.activa && p.tipo !== 'acuse' && (!p.areaId || p.areaId === consulta.areaId)),
@@ -38,11 +41,19 @@ export default function RedactorRespuesta({ consulta, onEnviado }) {
       setAsunto(r.asunto);
       setCuerpo(r.cuerpo);
       setInterno(false);
+      setSugerencia(null);
     } catch (err) {
       toast.error(mensajeError(err));
     } finally {
       setCargandoPlantilla(false);
     }
+  };
+
+  const usarSugerencia = (r) => {
+    setPlantillaId(null);
+    setAsunto(r.asunto);
+    setCuerpo(r.cuerpo);
+    setSugerencia(r);
   };
 
   const enviar = async (e) => {
@@ -60,6 +71,7 @@ export default function RedactorRespuesta({ consulta, onEnviado }) {
       setCuerpo('');
       setAsunto('');
       setPlantillaId(null);
+      setSugerencia(null);
       onEnviado?.(r);
     } catch (err) {
       toast.error(mensajeError(err));
@@ -96,6 +108,9 @@ export default function RedactorRespuesta({ consulta, onEnviado }) {
         {cargandoPlantilla && <Spinner className="h-4 w-4" />}
       </div>
 
+      {conIA && !interno && <SugerirRespuestaIA consultaId={consulta.id} hayTexto={!!cuerpo.trim()} onSugerencia={usarSugerencia} />}
+      {sugerencia && !interno && <div className="mt-3"><AvisosIA revisar={sugerencia.revisar} enviado={sugerencia.enviado} /></div>}
+
       {!interno && (
         <div className="mt-3">
           <label htmlFor="asunto" className="sr-only">Asunto</label>
@@ -106,7 +121,7 @@ export default function RedactorRespuesta({ consulta, onEnviado }) {
         <label htmlFor="cuerpo" className="sr-only">Mensaje</label>
         <textarea id="cuerpo" rows={8} className="input" maxLength={10000}
           placeholder={interno ? 'Nota interna: solo la ve el equipo' : 'Escribe la respuesta o "/" para usar un atajo (Tab para elegir)'}
-          value={cuerpo} onChange={(e) => { setCuerpo(e.target.value); if (!e.target.value) setPlantillaId(null); }} onKeyDown={atajo} />
+          value={cuerpo} onChange={(e) => { setCuerpo(e.target.value); if (!e.target.value) { setPlantillaId(null); setSugerencia(null); } }} onKeyDown={atajo} />
         {sugeridas.length > 0 && (
           <ul className="absolute left-2 top-10 z-10 w-72 rounded-lg border border-secondary-200 bg-white py-1 shadow-lg" role="listbox">
             {sugeridas.map((p) => (

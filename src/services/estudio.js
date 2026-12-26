@@ -35,6 +35,9 @@ export const consultas = {
   asignar: (id, abogadoId) => d(api.patch(`/consultas/${id}/asignar`, { abogadoId })),
   descartar: (id, motivo) => d(api.post(`/consultas/${id}/descartar`, { motivo })),
   enviarMensaje: (id, datos) => d(api.post(`/consultas/${id}/mensajes`, datos)),
+  // La IA puede tardar: más espera que el resto de la API
+  sugerirRespuesta: (id, indicaciones) => d(api.post(`/consultas/${id}/ia/respuesta`, { indicaciones }, { timeout: 120000 })),
+  sugerirCotizacion: (id, indicaciones) => d(api.post(`/consultas/${id}/ia/cotizacion`, { indicaciones }, { timeout: 120000 })),
   adjuntoUrl: (id, adjuntoId) => `/consultas/${id}/adjuntos/${adjuntoId}`,
 };
 
