@@ -28,7 +28,7 @@ export default defineConfig([
   },
   {
     // Pruebas (Vitest) y archivos de configuración corren en Node: permiten globals como process
-    files: ['src/**/*.test.{js,jsx}', 'src/test/**', '*.config.js'],
+    files: ['src/**/*.test.{js,jsx}', 'src/test/**', '*.config.js', 'plugins/**'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
 ])

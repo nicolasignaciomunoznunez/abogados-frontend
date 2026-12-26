@@ -329,6 +329,9 @@ const ETIQUETAS_AJUSTE = {
   'cotizaciones.validezDias': 'Validez por defecto de una cotización (días)',
   'cotizaciones.condiciones': 'Condiciones generales (se copian a cada cotización)',
   'cotizaciones.retencionPorcentaje': 'Retención informativa (%)',
+  'calculadoras.ingresoMinimo': 'Calculadoras: ingreso mínimo',
+  'calculadoras.ingresoMinimoReducido': 'Calculadoras: ingreso mínimo, menores de 18 y mayores de 65',
+  'calculadoras.ingresoMinimoDesde': 'Calculadoras: ingreso mínimo vigente desde',
 };
 
 function Ajustes() {
