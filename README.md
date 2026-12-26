@@ -22,6 +22,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 - `/cotizar`: formulario en pasos área → servicio → caso → datos, con adjuntos, consentimiento y campo trampa para bots. Acepta `?servicio=`, `?area=` y `?busqueda=` (desde el buscador).
 - `/seguimiento/:codigo?t=`: estado y conversación sin cuenta.
 - `/cotizacion/:codigo?t=`: la cotización del link del correo, con PDF, aprobar (nombre + aceptación) o rechazar (motivo).
+- Botón de WhatsApp: flotante en la web y dentro de `/cotizar`, `/seguimiento` y `/cotizacion`, donde el mensaje ya lleva el código del caso. El número se edita en Catálogo y ajustes; vacío, no aparece.
 
 **Cuenta** (`src/pages/cuenta`): ingresar, registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus cotizaciones.
 

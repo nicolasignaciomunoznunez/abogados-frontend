@@ -325,6 +325,7 @@ function Equipo() {
 // ---------- Ajustes ----------
 const ETIQUETAS_AJUSTE = {
   'estudio.nombre': 'Nombre del estudio',
+  'contacto.whatsapp': 'WhatsApp del estudio (botón de la web)',
   'consultas.horasRespuesta': 'Horas para responder (promesa del acuse)',
   'cotizaciones.validezDias': 'Validez por defecto de una cotización (días)',
   'cotizaciones.condiciones': 'Condiciones generales (se copian a cada cotización)',

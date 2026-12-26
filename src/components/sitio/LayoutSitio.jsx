@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { useEstudioStore } from '../../stores/estudioStore';
 import { useAuthStore, esEstudio } from '../../stores/authStore';
+import BotonWhatsapp from './BotonWhatsapp';
 
 export function Logo({ nombre, claro = false }) {
   return (
@@ -21,6 +22,9 @@ const ENLACES = [
   { a: '/equipo', texto: 'Equipo' },
   { a: '/dudas', texto: 'Preguntas frecuentes' },
 ];
+
+// Estas páginas traen su propio botón de WhatsApp (con el código del caso cuando existe)
+const CON_BOTON_PROPIO = /^\/(cotizar|seguimiento|cotizacion)(\/|$)/;
 
 export default function LayoutSitio() {
   const { estudio, areas, cargar } = useEstudioStore();
@@ -97,6 +101,8 @@ export default function LayoutSitio() {
           © {new Date().getFullYear()} {estudio.nombre}. La información de esta web es referencial y no constituye asesoría legal.
         </div>
       </footer>
+
+      {!CON_BOTON_PROPIO.test(pathname) && <BotonWhatsapp flotante />}
     </div>
   );
 }

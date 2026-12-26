@@ -11,6 +11,7 @@ import ResumenCotizacion from '../../components/ResumenCotizacion';
 import Modal, { PieModal } from '../../components/ui/Modal';
 import Campo from '../../components/ui/Campo';
 import Spinner from '../../components/ui/Spinner';
+import BotonWhatsapp from '../../components/sitio/BotonWhatsapp';
 
 // Página del link de la cotización: se ve sin login, se aprueba escribiendo el nombre o se rechaza con motivo
 export default function CotizacionCliente() {
@@ -76,8 +77,9 @@ export default function CotizacionCliente() {
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <a href={publico.pdfCotizacionUrl(codigo, t)} className="btn-secondary" target="_blank" rel="noreferrer">Descargar PDF</a>
+        <BotonWhatsapp codigo={c.codigo} texto="Consultar por WhatsApp" />
         {c.puedeResponder && (
-          <div className="flex gap-3 sm:ml-auto [&>*]:flex-1">
+          <div className="flex gap-3 sm:ml-auto [&>*]:flex-1 sm:[&>*]:flex-none">
             <button type="button" className="btn-secondary" onClick={() => { setModal('rechazar'); setErrorModal(null); }}>Rechazar</button>
             <button type="button" className="btn-acento" onClick={() => { setModal('aprobar'); setErrorModal(null); }}>Aprobar cotización</button>
           </div>
