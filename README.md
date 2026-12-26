@@ -22,13 +22,15 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 - `/cotizar`: formulario en pasos área → servicio → caso → datos, con adjuntos, consentimiento y campo trampa para bots. Acepta `?servicio=`, `?area=` y `?busqueda=` (desde el buscador).
 - `/seguimiento/:codigo?t=`: estado y conversación sin cuenta.
 - `/cotizacion/:codigo?t=`: la cotización del link del correo, con PDF, aprobar (nombre + aceptación) o rechazar (motivo).
+- `/caso/:codigo?t=`: portal del caso (avances, documentos y próximas fechas) por el link del correo. Con cuenta es `/mi-cuenta/casos/:id`; ambos usan `components/PortalCaso.jsx`.
 
-**Cuenta** (`src/pages/cuenta`): ingresar, registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus cotizaciones.
+**Cuenta** (`src/pages/cuenta`): ingresar, registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus casos y cotizaciones.
 
 **Panel** (`/panel`, abogado y admin; `src/pages/panel`)
 - Bandeja: abiertas, sin responder primero, con tiempo de espera y semáforo.
 - Consultas con filtros; detalle con conversación, plantillas en un clic (o `/atajo` + Tab), notas internas, estados, descarte, reasignación (admin) y "Crear cotización".
 - Cotizaciones por estado; editor con ítems del catálogo, total en vivo, cuotas, forma de pago, vista previa del PDF, enviar, reenviar, copiar link, duplicar, anular e historial. Editar una enviada pide confirmar porque crea una nueva versión.
+- Casos: lista por próxima fecha; detalle para cargar avances, documentos y fechas (visibles o internos, con aviso por correo opcional), estado, tribunal y rol, y el link del cliente (enviar, copiar o cambiar).
 - Plantillas (propias y compartidas). Solo admin: preguntas frecuentes (con búsquedas sin respuesta), catálogo (servicios, áreas y abogados, equipo, ajustes) y métricas.
 
 Los permisos del frontend son solo de interfaz: la seguridad real está en la API.

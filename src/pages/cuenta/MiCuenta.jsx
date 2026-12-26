@@ -1,19 +1,21 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { cotizaciones } from '../../services/estudio';
+import { casos, cotizaciones } from '../../services/estudio';
 import { useCarga } from '../../hooks/useCarga';
 import { useAuthStore } from '../../stores/authStore';
+import { ESTADOS_CASO } from '../../domain/casos';
 import { ESTADOS_COTIZACION } from '../../domain/cotizaciones';
 import { formatearMonto, formatearFecha } from '../../utils/formato';
 import { Cargando, ErrorCarga, EstadoVacio, Insignia } from '../../components/ui/Basicos';
 import ResumenCotizacion from '../../components/ResumenCotizacion';
 import Modal from '../../components/ui/Modal';
 
-// El cliente con cuenta ve sus cotizaciones (por cuenta o por email). Aprobar se hace con el link del correo.
+// El cliente con cuenta ve sus casos y cotizaciones (por cuenta o por email). Aprobar se hace con el link del correo.
 export default function MiCuenta() {
   const { usuario, salir } = useAuthStore();
   const navegar = useNavigate();
   const { datos, cargando, error, recargar } = useCarga(() => cotizaciones.listar({ limite: 100 }));
+  const misCasos = useCarga(() => casos.listar({ limite: 100 }));
   const [detalle, setDetalle] = useState(null);
 
   const abrir = async (id) => {
@@ -33,6 +35,26 @@ export default function MiCuenta() {
           <button type="button" className="btn-secondary" onClick={async () => { await salir(); navegar('/'); }}>Cerrar sesión</button>
         </div>
       </div>
+
+      {misCasos.error && <div className="mt-10"><ErrorCarga mensaje={misCasos.error} onReintentar={misCasos.recargar} /></div>}
+      {misCasos.datos?.casos.length > 0 && (
+        <>
+          <h2 className="mt-10 font-heading text-xl font-semibold text-primary-900">Mis casos</h2>
+          <ul className="mt-4 space-y-3">
+            {misCasos.datos.casos.map((c) => (
+              <li key={c.id}>
+                <Link to={`/mi-cuenta/casos/${c.id}`} className="card flex flex-wrap items-center justify-between gap-3 p-4 hover:border-primary-400">
+                  <span>
+                    <span className="block font-medium text-secondary-900">{c.titulo}</span>
+                    <span className="text-sm text-secondary-500">{c.codigo} · {c.abogado}{c.proximaFecha ? ` · próxima fecha ${formatearFecha(c.proximaFecha)}` : ''}</span>
+                  </span>
+                  <Insignia clase={ESTADOS_CASO[c.estado]?.clase}>{ESTADOS_CASO[c.estado]?.etiqueta}</Insignia>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <h2 className="mt-10 font-heading text-xl font-semibold text-primary-900">Mis cotizaciones</h2>
       <div className="mt-4">
