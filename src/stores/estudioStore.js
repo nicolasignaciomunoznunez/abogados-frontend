@@ -9,10 +9,12 @@ export const useEstudioStore = create((set, get) => ({
   cargar: async () => {
     if (get().cargado) return;
     set({ cargado: true });
+    const anterior = get().estudio.nombre;
     try {
       const [e, a] = await Promise.all([publico.estudio(), publico.areas()]);
       set({ estudio: e.estudio, areas: a.areas });
-      document.title = e.estudio.nombre;
+      // Sin pisar el título propio de una página (hooks/useSeo)
+      if (document.title === anterior) document.title = e.estudio.nombre;
     } catch {
       set({ cargado: false });
     }

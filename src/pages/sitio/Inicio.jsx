@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import BuscadorDudas from '../../components/sitio/BuscadorDudas';
+import TarjetasCalculadoras from '../../components/calculadoras/TarjetasCalculadoras';
 import { useEstudioStore } from '../../stores/estudioStore';
 
 const PASOS = [
@@ -39,6 +40,12 @@ export default function Inicio() {
             </Link>
           ))}
         </div>
+      </section>
+
+      <section className="contenedor pb-16">
+        <h2 className="font-heading text-3xl font-semibold text-primary-900">Calculadoras gratis</h2>
+        <p className="mt-2 text-secondary-600">Sin registro y con los valores vigentes en Chile.</p>
+        <div className="mt-8"><TarjetasCalculadoras /></div>
       </section>
 
       <section className="bg-secondary-50">

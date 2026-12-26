@@ -332,6 +332,9 @@ const ETIQUETAS_AJUSTE = {
   'cotizaciones.retencionPorcentaje': 'Retención informativa (%)',
   'pagos.valorUf': 'Valor de la UF de hoy (en pesos)',
   'pagos.valorUfFecha': 'Fecha del valor UF',
+  'calculadoras.ingresoMinimo': 'Calculadoras: ingreso mínimo',
+  'calculadoras.ingresoMinimoReducido': 'Calculadoras: ingreso mínimo, menores de 18 y mayores de 65',
+  'calculadoras.ingresoMinimoDesde': 'Calculadoras: ingreso mínimo vigente desde',
 };
 
 function Ajustes() {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { publico } from '../../services/estudio';
 import { mensajeError } from '../../services/api';
@@ -24,6 +24,7 @@ const EXTENSIONES = '.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx';
 
 export default function Cotizar() {
   const [params] = useSearchParams();
+  const { state } = useLocation(); // las calculadoras mandan aquí el resumen del cálculo
   const { areas, estudio } = useEstudioStore();
   const [servicios, setServicios] = useState(null);
   const [paso, setPaso] = useState(0);
@@ -36,7 +37,7 @@ export default function Cotizar() {
     areaSlug: params.get('area') || '',
     servicioId: params.get('servicio') || '',
     tipo: 'cotizacion',
-    descripcion: '',
+    descripcion: state?.descripcion || '',
     urgencia: 'media',
     nombre: '',
     email: '',

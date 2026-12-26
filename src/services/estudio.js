@@ -5,6 +5,7 @@ const d = (p) => p.then((r) => r.data);
 
 export const publico = {
   estudio: () => d(api.get('/publico/estudio')),
+  indicadores: () => d(api.get('/publico/indicadores')),
   areas: () => d(api.get('/publico/areas')),
   servicios: (area) => d(api.get('/publico/servicios', { params: area ? { area } : {} })),
   equipo: () => d(api.get('/publico/equipo')),

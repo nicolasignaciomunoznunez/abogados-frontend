@@ -10,6 +10,9 @@ const Inicio = lazy(() => import('./pages/sitio/Inicio'));
 const Areas = lazy(() => import('./pages/sitio/Areas'));
 const DetalleArea = lazy(() => import('./pages/sitio/DetalleArea'));
 const Equipo = lazy(() => import('./pages/sitio/Equipo'));
+const Calculadoras = lazy(() => import('./pages/sitio/calculadoras/Calculadoras'));
+const CalculadoraFiniquito = lazy(() => import('./pages/sitio/calculadoras/CalculadoraFiniquito'));
+const CalculadoraPension = lazy(() => import('./pages/sitio/calculadoras/CalculadoraPension'));
 const Dudas = lazy(() => import('./pages/sitio/Dudas'));
 const Cotizar = lazy(() => import('./pages/sitio/Cotizar'));
 const Seguimiento = lazy(() => import('./pages/sitio/Seguimiento'));
@@ -46,6 +49,9 @@ export default function App() {
           <Route path="areas" element={<Areas />} />
           <Route path="areas/:slug" element={<DetalleArea />} />
           <Route path="equipo" element={<Equipo />} />
+          <Route path="calculadoras" element={<Calculadoras />} />
+          <Route path="calculadoras/finiquito" element={<CalculadoraFiniquito />} />
+          <Route path="calculadoras/pension-de-alimentos" element={<CalculadoraPension />} />
           <Route path="dudas" element={<Dudas />} />
           <Route path="cotizar" element={<Cotizar />} />
           <Route path="seguimiento/:codigo" element={<Seguimiento />} />

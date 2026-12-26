@@ -20,6 +20,7 @@ export function Logo({ nombre, claro = false }) {
 const ENLACES = [
   { a: '/areas', texto: 'Áreas' },
   { a: '/equipo', texto: 'Equipo' },
+  { a: '/calculadoras', texto: 'Calculadoras' },
   { a: '/dudas', texto: 'Preguntas frecuentes' },
 ];
 
@@ -43,7 +44,7 @@ export default function LayoutSitio() {
       <header className="sticky top-0 z-40 border-b border-secondary-200 bg-white/95 backdrop-blur">
         <div className="contenedor flex h-16 items-center justify-between gap-4">
           <Link to="/" aria-label={`${estudio.nombre}, inicio`}><Logo nombre={estudio.nombre} /></Link>
-          <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
             {ENLACES.map((e) => (
               <NavLink key={e.a} to={e.a} className={({ isActive }) => clsx('rounded-lg px-3 py-2 text-sm font-medium', isActive ? 'text-primary-800' : 'text-secondary-600 hover:text-primary-800')}>
                 {e.texto}
@@ -54,7 +55,7 @@ export default function LayoutSitio() {
             </Link>
             <Link to="/cotizar" className="btn-acento ml-2">Cotiza tu caso</Link>
           </nav>
-          <button type="button" className="btn-ghost md:hidden" aria-expanded={menu} aria-controls="menu-movil" onClick={() => setMenu(!menu)}>
+          <button type="button" className="btn-ghost lg:hidden" aria-expanded={menu} aria-controls="menu-movil" onClick={() => setMenu(!menu)}>
             <span className="sr-only">Menú</span>
             <svg aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" d={menu ? 'M6 18L18 6M6 6l12 12' : 'M4 7h16M4 12h16M4 17h16'} />
@@ -62,7 +63,7 @@ export default function LayoutSitio() {
           </button>
         </div>
         {menu && (
-          <nav id="menu-movil" aria-label="Principal" className="border-t border-secondary-200 bg-white md:hidden">
+          <nav id="menu-movil" aria-label="Principal" className="border-t border-secondary-200 bg-white lg:hidden">
             <div className="contenedor flex flex-col py-2">
               {ENLACES.map((e) => <Link key={e.a} to={e.a} className="py-3 text-secondary-700">{e.texto}</Link>)}
               <Link to={cuenta} className="py-3 text-secondary-700">{usuario ? 'Mi cuenta' : 'Ingresar'}</Link>
@@ -92,6 +93,8 @@ export default function LayoutSitio() {
             <p className="text-sm font-semibold text-white">Atención</p>
             <ul className="mt-3 space-y-2 text-sm">
               <li><Link className="hover:text-white" to="/cotizar">Cotiza tu caso</Link></li>
+              <li><Link className="hover:text-white" to="/calculadoras/finiquito">Calculadora de finiquito</Link></li>
+              <li><Link className="hover:text-white" to="/calculadoras/pension-de-alimentos">Calculadora de pensión de alimentos</Link></li>
               <li><Link className="hover:text-white" to="/dudas">Preguntas frecuentes</Link></li>
               <li><Link className="hover:text-white" to="/ingresar">Acceso clientes y equipo</Link></li>
             </ul>

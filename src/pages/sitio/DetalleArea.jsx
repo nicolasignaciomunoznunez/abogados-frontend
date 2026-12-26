@@ -5,6 +5,7 @@ import { useEstudioStore } from '../../stores/estudioStore';
 import { Cargando, ErrorCarga, EstadoVacio } from '../../components/ui/Basicos';
 import TarjetaServicio from '../../components/sitio/TarjetaServicio';
 import ListaFaq from '../../components/sitio/ListaFaq';
+import TarjetasCalculadoras from '../../components/calculadoras/TarjetasCalculadoras';
 import BuscadorDudas from '../../components/sitio/BuscadorDudas';
 
 export default function DetalleArea() {
@@ -20,6 +21,8 @@ export default function DetalleArea() {
       <Link to="/areas" className="text-sm text-secondary-500 hover:text-primary-700">← Todas las áreas</Link>
       <h1 className="mt-2 font-heading text-4xl font-semibold text-primary-900">{area?.nombre || 'Área'}</h1>
       {area?.descripcion && <p className="mt-2 max-w-3xl text-secondary-600">{area.descripcion}</p>}
+
+      <div className="mt-6 empty:hidden"><TarjetasCalculadoras area={slug} /></div>
 
       {cargando ? <Cargando /> : error ? <ErrorCarga mensaje={error} onReintentar={recargar} /> : (
         <>
