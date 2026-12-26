@@ -8,6 +8,8 @@ import { useCarga } from '../../hooks/useCarga';
 import { useAuthStore, esAdmin } from '../../stores/authStore';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { ESTADOS_CONSULTA, URGENCIAS, ETIQUETA_TRANSICION } from '../../domain/consultas';
+import { enlaceWhatsappCliente } from '../../domain/whatsapp';
+import { useEstudioStore } from '../../stores/estudioStore';
 import { ESTADOS_COTIZACION } from '../../domain/cotizaciones';
 import { formatearFechaHora, formatearBytes, formatearMonto, duracion } from '../../utils/formato';
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
@@ -24,6 +26,7 @@ export default function DetalleConsulta() {
   const navegar = useNavigate();
   const usuario = useAuthStore((s) => s.usuario);
   const admin = esAdmin(usuario);
+  const nombreEstudio = useEstudioStore((s) => s.estudio.nombre);
   const { datos, cargando, error, recargar, setDatos } = useCarga(() => consultas.obtener(id), [id]);
   const cots = useCarga(() => cotizaciones.listar({ consultaId: id, limite: 20 }), [id]);
   const equipo = useCarga(() => (admin ? catalogo.equipo() : Promise.resolve({ equipo: [] })), [admin]);
@@ -36,6 +39,7 @@ export default function DetalleConsulta() {
   if (cargando) return <Cargando />;
   if (error) return <ErrorCarga mensaje={error} onReintentar={recargar} />;
   const { consulta: c, mensajes, adjuntos, transicionesPermitidas, iaDisponible } = datos;
+  const whatsapp = enlaceWhatsappCliente(c, nombreEstudio);
   const cerrada = ['cerrada_ganada', 'cerrada_perdida', 'descartada'].includes(c.estado);
 
   const accion = async (fn, exito) => {
@@ -150,6 +154,8 @@ export default function DetalleConsulta() {
               <div><dt className="inline text-secondary-500">Urgencia: </dt><dd className={clsx('inline', URGENCIAS[c.urgencia]?.clase)}>{URGENCIAS[c.urgencia]?.etiqueta}</dd></div>
               {c.motivoDescarte && <div><dt className="inline text-secondary-500">Motivo de descarte: </dt><dd className="inline">{c.motivoDescarte}</dd></div>}
             </dl>
+            {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-whatsapp mt-3 w-full">Escribir por WhatsApp</a>}
+            {c.telefono && c.estado === 'nueva' && <p className="mt-2 text-xs text-secondary-500">Si lo contactas por teléfono o WhatsApp, usa &quot;{ETIQUETA_TRANSICION.respondida}&quot; para sacarla de las pendientes.</p>}
           </section>
 
           <section className="card p-4 text-sm">

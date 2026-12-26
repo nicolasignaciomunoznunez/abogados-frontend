@@ -14,6 +14,7 @@ export const publico = {
   feedbackFaq: (id, util, busquedaId) => d(api.post(`/publico/faq/${id}/feedback`, { util, busquedaId })),
   enviarConsulta: (formData) => d(api.post('/publico/consultas', formData, { timeout: 120000 })),
   seguimiento: (codigo, t) => d(api.get(`/publico/consultas/${encodeURIComponent(codigo)}`, { params: { t } })),
+  escribirMensaje: (codigo, t, cuerpo) => d(api.post(`/publico/consultas/${encodeURIComponent(codigo)}/mensajes`, { cuerpo }, { params: { t } })),
   cotizacion: (codigo, t) => d(api.get(`/publico/cotizaciones/${encodeURIComponent(codigo)}`, { params: { t } })),
   pdfCotizacionUrl: (codigo, t) => `${api.defaults.baseURL}/publico/cotizaciones/${encodeURIComponent(codigo)}/pdf?t=${encodeURIComponent(t)}`,
   aprobar: (codigo, t, nombre) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/aprobar`, { nombre, aceptaCondiciones: true }, { params: { t } })),

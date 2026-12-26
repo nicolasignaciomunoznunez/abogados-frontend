@@ -139,6 +139,7 @@ export default function Cotizar() {
         </p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <Link to={`/seguimiento/${codigo}?t=${token}`} className="btn-primary">Ver el estado de mi consulta</Link>
+          {estudio.agendaDisponible && <Link to={`/agendar?consulta=${codigo}&t=${token}`} className="btn-secondary">Agendar una reunión</Link>}
           <BotonWhatsapp codigo={codigo} texto="Seguir por WhatsApp" />
         </div>
         <p className="mt-3 text-xs text-secondary-500">Guarda este link o usa el del correo para revisar tu consulta sin crear cuenta.</p>
@@ -146,7 +147,6 @@ export default function Cotizar() {
     );
   }
 
-  if (!servicios) return <Cargando />;
 
   return (
     <div className="contenedor max-w-3xl py-12">
@@ -154,6 +154,7 @@ export default function Cotizar() {
       <p className="mt-2 text-secondary-600">Sin crear cuenta y sin compromiso. Te respondemos en menos de {estudio.horasRespuesta} horas hábiles.</p>
       <BotonWhatsapp texto="¿Prefieres WhatsApp? Escríbenos" className="mt-4" />
 
+      {!servicios ? <Cargando /> : (<>
       <ol className="mt-8 flex gap-2" aria-label="Pasos">
         {PASOS.map((p, i) => (
           <li key={p.id} className="flex-1">
@@ -273,7 +274,7 @@ export default function Cotizar() {
                   <Campo id="email" etiqueta="Email" error={errores.email} ayuda="Aquí te llegan la respuesta y la cotización">
                     <input id="email" type="email" autoComplete="email" maxLength={150} className={clsx('input', errores.email && 'input-error')} value={datos.email} onChange={cambiar('email')} />
                   </Campo>
-                  <Campo id="telefono" etiqueta="Teléfono" opcional>
+                  <Campo id="telefono" etiqueta="Teléfono o WhatsApp" opcional ayuda="Para contactarte más rápido">
                     <input id="telefono" type="tel" autoComplete="tel" maxLength={30} className="input" value={datos.telefono} onChange={cambiar('telefono')} />
                   </Campo>
                   <Campo id="rut" etiqueta="RUT" opcional error={errores.rut}>
@@ -309,6 +310,7 @@ export default function Cotizar() {
           </form>
         )}
       </div>
+      </>)}
     </div>
   );
 }
