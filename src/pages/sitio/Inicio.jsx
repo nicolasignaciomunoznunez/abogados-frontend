@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
 import BuscadorDudas from '../../components/sitio/BuscadorDudas';
+import Carrusel from '../../components/sitio/Carrusel';
+import TarjetaArea from '../../components/sitio/TarjetaArea';
 import TarjetasCalculadoras from '../../components/calculadoras/TarjetasCalculadoras';
+import { fotoAncha } from '../../domain/imagenes';
 import { useEstudioStore } from '../../stores/estudioStore';
 
 const PASOS = [
@@ -9,21 +12,48 @@ const PASOS = [
   { t: 'Recibe tu cotización', d: 'Con honorarios claros, forma de pago y lo que incluye. La apruebas en línea con un clic.' },
 ];
 
+function Lamina({ sobre, titulo, texto, enlace, boton, principal = false }) {
+  const Titulo = principal ? 'h1' : 'h2';
+  return (
+    <div className="max-w-2xl">
+      <p className="text-sm font-semibold uppercase tracking-wider text-acento-300">{sobre}</p>
+      <Titulo className="mt-3 font-heading text-4xl font-semibold leading-tight sm:text-5xl">{titulo}</Titulo>
+      <p className="mt-4 text-lg text-primary-100">{texto}</p>
+      <Link to={enlace} className="btn-acento mt-6 px-8">{boton}</Link>
+    </div>
+  );
+}
+
 export default function Inicio() {
   const { estudio, areas } = useEstudioStore();
+  // Una lámina de un área se quita si esa área se desactivó en el panel
+  const laminas = [
+    {
+      id: 'estudio', foto: 'estudio',
+      contenido: <Lamina principal sobre={estudio.nombre} titulo={`Asesoría legal clara, con respuesta en menos de ${estudio.horasRespuesta} horas`} texto="Resuelve tus dudas al tiro o pide una cotización de honorarios sin compromiso." enlace="/cotizar" boton="Cotiza tu caso" />,
+    },
+    {
+      id: 'laboral', foto: 'laboral', area: 'laboral',
+      contenido: <Lamina sobre="Derecho laboral" titulo="¿Te despidieron? Calcula tu finiquito gratis" texto="Años de servicio, mes de aviso y vacaciones pendientes, con los valores vigentes en Chile." enlace="/calculadoras/finiquito" boton="Calcular mi finiquito" />,
+    },
+    {
+      id: 'familia', foto: 'familia', area: 'familia',
+      contenido: <Lamina sobre="Derecho de familia" titulo="Te acompañamos en los temas que más importan" texto="Divorcios, pensión de alimentos, cuidado personal y visitas." enlace="/areas/familia" boton="Ver servicios de familia" />,
+    },
+    {
+      id: 'inmobiliario', foto: 'inmobiliario', area: 'inmobiliario',
+      contenido: <Lamina sobre="Derecho inmobiliario" titulo="Compra, vende o arrienda con respaldo legal" texto="Compraventas, estudio de títulos, arriendos y regularización de propiedades." enlace="/areas/inmobiliario" boton="Ver servicios inmobiliarios" />,
+    },
+  ].filter((l) => !l.area || !areas.length || areas.some((a) => a.slug === l.area));
+
   return (
     <>
+      <Carrusel laminas={laminas} etiqueta="Destacados del estudio" />
+
       <section className="bg-primary-900 text-white">
-        <div className="contenedor py-16 sm:py-24">
+        <div className="contenedor py-12">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-wider text-acento-300">{estudio.nombre}</p>
-            <h1 className="mt-3 font-heading text-4xl font-semibold leading-tight sm:text-5xl">
-              Asesoría legal clara, con respuesta en menos de {estudio.horasRespuesta} horas
-            </h1>
-            <p className="mt-4 text-lg text-primary-100">Resuelve tus dudas al tiro o pide una cotización de honorarios sin compromiso.</p>
-          </div>
-          <div className="mt-10 max-w-3xl">
-            <h2 className="mb-3 font-heading text-xl">¿Tienes una duda?</h2>
+            <h2 className="mb-3 font-heading text-2xl">¿Tienes una duda?</h2>
             <BuscadorDudas oscuro />
           </div>
         </div>
@@ -32,13 +62,7 @@ export default function Inicio() {
       <section className="contenedor py-16">
         <h2 className="font-heading text-3xl font-semibold text-primary-900">Áreas de práctica</h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {areas.map((a) => (
-            <Link key={a.id} to={`/areas/${a.slug}`} className="card group p-6 transition-shadow hover:shadow-md">
-              <h3 className="font-heading text-xl font-semibold text-primary-900 group-hover:text-primary-700">{a.nombre}</h3>
-              {a.descripcion && <p className="mt-2 text-sm text-secondary-600">{a.descripcion}</p>}
-              <p className="mt-4 text-sm font-medium text-acento-700">Ver servicios y precios →</p>
-            </Link>
-          ))}
+          {areas.map((a) => <TarjetaArea key={a.id} area={a} titulo="h3" />)}
         </div>
       </section>
 
@@ -63,12 +87,15 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section className="contenedor py-16 text-center">
-        <h2 className="font-heading text-3xl font-semibold text-primary-900">¿Listo para contarnos tu caso?</h2>
-        <p className="mt-2 text-secondary-600">La primera evaluación y la cotización no tienen costo.</p>
-        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link to="/cotizar" className="btn-acento px-8">Cotiza tu caso</Link>
-          {estudio.agendaDisponible && <Link to="/agendar" className="btn-secondary px-8">Agendar una reunión</Link>}
+      <section className="relative overflow-hidden bg-primary-900 text-center text-white">
+        <img {...fotoAncha('cierre')} alt="" width="1600" height="900" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+        <div className="contenedor relative py-20">
+          <h2 className="font-heading text-3xl font-semibold">¿Listo para contarnos tu caso?</h2>
+          <p className="mt-2 text-primary-100">La primera evaluación y la cotización no tienen costo.</p>
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link to="/cotizar" className="btn-acento px-8">Cotiza tu caso</Link>
+            {estudio.agendaDisponible && <Link to="/agendar" className="btn-secondary px-8">Agendar una reunión</Link>}
+          </div>
         </div>
       </section>
     </>

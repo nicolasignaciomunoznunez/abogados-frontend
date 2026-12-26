@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { publico } from '../../services/estudio';
+import { fotoArea } from '../../domain/imagenes';
 import { useCarga } from '../../hooks/useCarga';
 import { useEstudioStore } from '../../stores/estudioStore';
 import { Cargando, ErrorCarga, EstadoVacio } from '../../components/ui/Basicos';
@@ -19,8 +20,14 @@ export default function DetalleArea() {
   return (
     <div className="contenedor py-12">
       <Link to="/areas" className="text-sm text-secondary-500 hover:text-primary-700">← Todas las áreas</Link>
-      <h1 className="mt-2 font-heading text-4xl font-semibold text-primary-900">{area?.nombre || 'Área'}</h1>
-      {area?.descripcion && <p className="mt-2 max-w-3xl text-secondary-600">{area.descripcion}</p>}
+      <div className="mt-4 overflow-hidden rounded-xl border border-secondary-200 bg-primary-900 md:grid md:grid-cols-2">
+        <div className="self-center p-6 text-white sm:p-10">
+          <h1 className="font-heading text-4xl font-semibold">{area?.nombre || 'Área'}</h1>
+          {area?.descripcion && <p className="mt-3 text-primary-100">{area.descripcion}</p>}
+          <Link to={`/cotizar?area=${slug}`} className="btn-acento mt-6">Cotiza tu caso</Link>
+        </div>
+        <img src={fotoArea(slug)} alt="" width="800" height="450" className="h-48 w-full object-cover md:h-full md:max-h-80" />
+      </div>
 
       <div className="mt-6 empty:hidden"><TarjetasCalculadoras area={slug} /></div>
 
