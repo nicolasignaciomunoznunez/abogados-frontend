@@ -36,6 +36,8 @@ export default function LayoutSitio() {
   useEffect(() => { cargar(); }, [cargar]);
   useEffect(() => { setMenu(false); window.scrollTo(0, 0); }, [pathname]);
 
+  // "Agendar" aparece solo si algún abogado recibe reservas
+  const enlaces = estudio.agendaDisponible ? [...ENLACES, { a: '/agendar', texto: 'Agendar reunión' }] : ENLACES;
   const cuenta = usuario ? (esEstudio(usuario) ? '/panel' : '/mi-cuenta') : '/ingresar';
 
   return (
@@ -45,7 +47,7 @@ export default function LayoutSitio() {
         <div className="contenedor flex h-16 items-center justify-between gap-4">
           <Link to="/" aria-label={`${estudio.nombre}, inicio`}><Logo nombre={estudio.nombre} /></Link>
           <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
-            {ENLACES.map((e) => (
+            {enlaces.map((e) => (
               <NavLink key={e.a} to={e.a} className={({ isActive }) => clsx('rounded-lg px-3 py-2 text-sm font-medium', isActive ? 'text-primary-800' : 'text-secondary-600 hover:text-primary-800')}>
                 {e.texto}
               </NavLink>
@@ -65,7 +67,7 @@ export default function LayoutSitio() {
         {menu && (
           <nav id="menu-movil" aria-label="Principal" className="border-t border-secondary-200 bg-white lg:hidden">
             <div className="contenedor flex flex-col py-2">
-              {ENLACES.map((e) => <Link key={e.a} to={e.a} className="py-3 text-secondary-700">{e.texto}</Link>)}
+              {enlaces.map((e) => <Link key={e.a} to={e.a} className="py-3 text-secondary-700">{e.texto}</Link>)}
               <Link to={cuenta} className="py-3 text-secondary-700">{usuario ? 'Mi cuenta' : 'Ingresar'}</Link>
               <Link to="/cotizar" className="btn-acento my-2">Cotiza tu caso</Link>
             </div>
@@ -95,6 +97,7 @@ export default function LayoutSitio() {
               <li><Link className="hover:text-white" to="/cotizar">Cotiza tu caso</Link></li>
               <li><Link className="hover:text-white" to="/calculadoras/finiquito">Calculadora de finiquito</Link></li>
               <li><Link className="hover:text-white" to="/calculadoras/pension-de-alimentos">Calculadora de pensión de alimentos</Link></li>
+              {estudio.agendaDisponible && <li><Link className="hover:text-white" to="/agendar">Agendar reunión</Link></li>}
               <li><Link className="hover:text-white" to="/dudas">Preguntas frecuentes</Link></li>
               <li><Link className="hover:text-white" to="/ingresar">Acceso clientes y equipo</Link></li>
             </ul>

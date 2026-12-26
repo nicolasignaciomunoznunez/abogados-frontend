@@ -2,6 +2,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { publico } from '../../services/estudio';
 import { useCarga } from '../../hooks/useCarga';
+import { useEstudioStore } from '../../stores/estudioStore';
 import { ESTADO_PARA_CLIENTE } from '../../domain/consultas';
 import { formatearFechaHora, formatearBytes } from '../../utils/formato';
 import { Cargando, ErrorCarga } from '../../components/ui/Basicos';
@@ -11,6 +12,7 @@ export default function Seguimiento() {
   const { codigo } = useParams();
   const [params] = useSearchParams();
   const t = params.get('t') || '';
+  const agendaDisponible = useEstudioStore((s) => s.estudio.agendaDisponible);
   const { datos, cargando, error } = useCarga(() => publico.seguimiento(codigo, t), [codigo, t]);
 
   if (cargando) return <Cargando />;
@@ -36,6 +38,9 @@ export default function Seguimiento() {
           <div><dt className="text-secondary-500">Servicio</dt><dd>{consulta.servicio || '-'}</dd></div>
           <div><dt className="text-secondary-500">Abogado</dt><dd>{consulta.abogado || 'Por asignar'}</dd></div>
         </dl>
+        {agendaDisponible && !['cerrada_perdida', 'descartada'].includes(consulta.estado) && (
+          <Link to={`/agendar?consulta=${encodeURIComponent(codigo)}&t=${encodeURIComponent(t)}`} className="btn-secondary mt-4">Agendar una reunión</Link>
+        )}
       </div>
 
       <h2 className="mt-8 font-heading text-xl font-semibold text-primary-900">Conversación</h2>

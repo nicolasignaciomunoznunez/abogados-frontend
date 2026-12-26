@@ -21,6 +21,12 @@ export const publico = {
   pagarAbono: (codigo, t) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/pagar`, null, { params: { t } })),
   caso: (codigo, t) => d(api.get(`/publico/casos/${encodeURIComponent(codigo)}`, { params: { t } })),
   documentoCasoUrl: (codigo, documentoId) => `/publico/casos/${encodeURIComponent(codigo)}/documentos/${documentoId}`,
+  abogadosAgenda: () => d(api.get('/publico/agenda/abogados')),
+  horasAgenda: (params) => d(api.get('/publico/agenda/horas', { params })),
+  agendar: (datos) => d(api.post('/publico/reuniones', datos)),
+  reunion: (codigo, t) => d(api.get(`/publico/reuniones/${encodeURIComponent(codigo)}`, { params: { t } })),
+  reagendar: (codigo, t, inicio) => d(api.post(`/publico/reuniones/${encodeURIComponent(codigo)}/reagendar`, { inicio }, { params: { t } })),
+  cancelarReunion: (codigo, t, motivo) => d(api.post(`/publico/reuniones/${encodeURIComponent(codigo)}/cancelar`, { motivo }, { params: { t } })),
 };
 
 export const casos = {
@@ -82,6 +88,20 @@ export const cotizaciones = {
   duplicar: (id) => d(api.post(`/cotizaciones/${id}/duplicar`)),
   eventos: (id) => d(api.get(`/cotizaciones/${id}/eventos`)),
   pdfUrl: (id) => `/cotizaciones/${id}/pdf`,
+};
+
+// abogadoId solo lo usa admin para ver o editar la agenda de otro
+export const agenda = {
+  configuracion: (abogadoId) => d(api.get('/agenda/configuracion', { params: { abogadoId } })),
+  guardarConfiguracion: (datos, abogadoId) => d(api.put('/agenda/configuracion', datos, { params: { abogadoId } })),
+  crearBloqueo: (datos, abogadoId) => d(api.post('/agenda/bloqueos', datos, { params: { abogadoId } })),
+  eliminarBloqueo: (id, abogadoId) => d(api.delete(`/agenda/bloqueos/${id}`, { params: { abogadoId } })),
+  reuniones: (params) => d(api.get('/agenda/reuniones', { params })),
+  horas: (id) => d(api.get(`/agenda/reuniones/${id}/horas`)),
+  reagendar: (id, inicio) => d(api.post(`/agenda/reuniones/${id}/reagendar`, { inicio })),
+  cancelar: (id, motivo) => d(api.post(`/agenda/reuniones/${id}/cancelar`, { motivo })),
+  asistencia: (id, estado) => d(api.post(`/agenda/reuniones/${id}/asistencia`, { estado })),
+  cambiarLink: (id, linkVideollamada) => d(api.put(`/agenda/reuniones/${id}/link`, { linkVideollamada })),
 };
 
 export const catalogo = {

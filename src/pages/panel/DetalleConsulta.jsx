@@ -13,6 +13,7 @@ import { formatearFechaHora, formatearBytes, formatearMonto, duracion } from '..
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
 import DialogoConfirmacion from '../../components/ui/DialogoConfirmacion';
 import Modal, { PieModal } from '../../components/ui/Modal';
+import ReunionesConsulta from '../../components/panel/ReunionesConsulta';
 import RedactorRespuesta from '../../components/panel/RedactorRespuesta';
 import CotizacionIA from '../../components/panel/CotizacionIA';
 
@@ -179,6 +180,8 @@ export default function DetalleConsulta() {
             {!cerrada && <button type="button" className="btn-acento mt-3 w-full" onClick={crearCotizacion} disabled={ocupado}>Crear cotización</button>}
             {!cerrada && iaDisponible && <button type="button" className="btn-secondary mt-2 w-full" onClick={() => setCotizandoIA(true)} disabled={ocupado}>Sugerir cotización con IA</button>}
           </section>
+
+          <ReunionesConsulta consultaId={c.id} />
 
           {(transicionesPermitidas.length > 0 || !cerrada) && (
             <section className="card space-y-2 p-4 text-sm">
