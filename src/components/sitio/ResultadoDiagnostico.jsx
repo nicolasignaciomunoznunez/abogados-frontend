@@ -74,11 +74,11 @@ export default function ResultadoDiagnostico({ resultado: r, haciaCotizar, onCor
                   <p className="text-sm text-secondary-600">Si recuperaras {formatearMonto(r.monto.maximo)}, serían {formatearMonto(estimado)} en total.</p>
                 )}
                 {s.incluye && <p className="mt-2 text-sm text-secondary-600">{s.incluye}</p>}
-                {s.duracionEstimada && <p className="mt-2 text-sm text-secondary-500">Duración: {s.duracionEstimada}</p>}
+                {s.duracionEstimada && <p className="mt-2 text-sm text-secondary-500">Tiempo estimado: {s.duracionEstimada}</p>}
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm text-secondary-500">Precios de referencia. El definitivo va en tu cotización, después de que un abogado revise el caso.</p>
+          <p className="mt-3 text-sm text-secondary-500">Precios de referencia. El definitivo va en tu cotización, después de que un abogado revise el caso. Los tiempos son estimados: dependen del tribunal y de cada caso.</p>
         </Seccion>
       )}
 

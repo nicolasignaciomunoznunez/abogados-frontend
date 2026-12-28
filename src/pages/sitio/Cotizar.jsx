@@ -210,7 +210,7 @@ export default function Cotizar() {
                     String(datos.servicioId) === String(s.id) && 'border-primary-600 ring-2 ring-primary-600/20')}>
                   <span>
                     <span className="font-medium text-secondary-900">{s.nombre}</span>
-                    {s.duracionEstimada && <span className="block text-sm text-secondary-500">{s.duracionEstimada}</span>}
+                    {s.duracionEstimada && <span className="block text-sm text-secondary-500">Tiempo estimado: {s.duracionEstimada}</span>}
                   </span>
                   <span className="mt-1 text-sm font-semibold text-primary-800 sm:mt-0">{precioServicio(s, formatearMonto)}</span>
                 </button>
@@ -220,6 +220,7 @@ export default function Cotizar() {
                 <span className="block text-sm text-secondary-500">Cuéntanos tu caso y te orientamos</span>
               </button>
             </div>
+            <p className="mt-3 text-sm text-secondary-500">Los tiempos son estimados: dependen del tribunal o servicio público y de cada caso.</p>
             <button type="button" className="btn-ghost mt-4" onClick={() => setPaso(0)}>← Cambiar área</button>
           </fieldset>
         )}
