@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { clsx } from 'clsx';
+import LineaDescuento from './LineaDescuento';
 import { precioServicio } from '../../domain/cotizaciones';
 import { cuantoFalta, fechaEnPalabras } from '../../domain/plazos';
 import { formatearFecha, formatearMonto } from '../../utils/formato';
@@ -69,7 +70,7 @@ export default function ResultadoDiagnostico({ resultado: r, haciaCotizar, onCor
               <li key={s.id} className={clsx('card flex flex-col p-5', esRecomendado && 'border-primary-600 ring-1 ring-primary-600')}>
                 {esRecomendado && <p className="text-sm font-semibold text-primary-700">Recomendado para tu caso</p>}
                 <h3 className="font-semibold text-secondary-900">{s.nombre}</h3>
-                <p className="mt-1 text-xl font-semibold text-primary-900">{precioServicio(s, formatearMonto)}</p>
+                <p className="mt-1 text-xl font-semibold text-primary-900">{precioServicio(s, formatearMonto)}<LineaDescuento servicio={s} /></p>
                 {['cuota_litis', 'mixto'].includes(s.tipoHonorario) && estimado !== null && (
                   <p className="text-sm text-secondary-600">Si recuperaras {formatearMonto(r.monto.maximo)}, serían {formatearMonto(estimado)} en total.</p>
                 )}

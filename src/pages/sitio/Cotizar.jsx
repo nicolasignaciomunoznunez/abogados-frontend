@@ -5,7 +5,8 @@ import { publico } from '../../services/estudio';
 import { mensajeError } from '../../services/api';
 import { useEstudioStore } from '../../stores/estudioStore';
 import { validarPasoConsulta, URGENCIAS } from '../../domain/consultas';
-import { precioServicio } from '../../domain/cotizaciones';
+import LineaDescuento from '../../components/sitio/LineaDescuento';
+import { CONDICION_DESCUENTO, precioServicio, tieneOferta } from '../../domain/cotizaciones';
 import { formatearMonto, formatearBytes } from '../../utils/formato';
 import Campo from '../../components/ui/Campo';
 import Spinner from '../../components/ui/Spinner';
@@ -212,7 +213,7 @@ export default function Cotizar() {
                     <span className="font-medium text-secondary-900">{s.nombre}</span>
                     {s.duracionEstimada && <span className="block text-sm text-secondary-500">Tiempo estimado: {s.duracionEstimada}</span>}
                   </span>
-                  <span className="mt-1 text-sm font-semibold text-primary-800 sm:mt-0">{precioServicio(s, formatearMonto)}</span>
+                  <span className="mt-1 text-sm font-semibold text-primary-800 sm:mt-0 sm:text-right">{precioServicio(s, formatearMonto)}<LineaDescuento servicio={s} /></span>
                 </button>
               ))}
               <button type="button" onClick={() => elegirServicio(null)} className="card p-4 text-left hover:border-primary-400">
@@ -220,7 +221,7 @@ export default function Cotizar() {
                 <span className="block text-sm text-secondary-500">Cuéntanos tu caso y te orientamos</span>
               </button>
             </div>
-            <p className="mt-3 text-sm text-secondary-500">Los tiempos son estimados: dependen del tribunal o servicio público y de cada caso.</p>
+            <p className="mt-3 text-sm text-secondary-500">Los tiempos son estimados: dependen del tribunal o servicio público y de cada caso.{serviciosArea.some(tieneOferta) && ` ${CONDICION_DESCUENTO}`}</p>
             <button type="button" className="btn-ghost mt-4" onClick={() => setPaso(0)}>← Cambiar área</button>
           </fieldset>
         )}

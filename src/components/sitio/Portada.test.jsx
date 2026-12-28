@@ -13,11 +13,12 @@ describe('Portada', () => {
   it('muestra el precio del catálogo, usa otro del área si falta el destacado y omite áreas sin servicios', async () => {
     publico.servicios.mockResolvedValue({ servicios: [
       servicio(1, 'familia', 'Régimen de visitas', 600000),
-      servicio(2, 'familia', 'Divorcio de común acuerdo', 450000),
+      { ...servicio(2, 'familia', 'Divorcio de común acuerdo', 450000), descuento: 10, precioOferta: 405000 },
       servicio(3, 'laboral', 'Otro servicio laboral', 80000),
     ] });
     abrir();
-    expect(await screen.findByText('Desde $450.000')).toBeInTheDocument();
+    expect(await screen.findByText('Desde $405.000')).toBeInTheDocument();
+    expect(screen.getByText('desde $450.000').tagName).toBe('S');
     expect(screen.getByText('Otro servicio laboral')).toBeInTheDocument();
     expect(screen.queryByText('Régimen de visitas')).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Ver lámina/ })).toHaveLength(3);

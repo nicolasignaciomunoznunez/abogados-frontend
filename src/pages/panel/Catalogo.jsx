@@ -40,7 +40,7 @@ export default function Catalogo() {
 }
 
 // ---------- Servicios ----------
-const SERVICIO_VACIO = { areaId: '', nombre: '', descripcion: '', tipoHonorario: 'fijo', moneda: 'CLP', precioBase: '', precioDesde: true, porcentajeLitis: '', duracionEstimada: '', incluye: '', publico: true, activo: true, orden: 0 };
+const SERVICIO_VACIO = { areaId: '', nombre: '', descripcion: '', tipoHonorario: 'fijo', moneda: 'CLP', precioBase: '', precioDesde: true, porcentajeLitis: '', descuento: 0, duracionEstimada: '', incluye: '', publico: true, activo: true, orden: 0 };
 
 function Servicios() {
   const areas = useCarga(() => catalogo.areas());
@@ -84,7 +84,7 @@ function Servicios() {
                 <td><p className="font-medium">{s.nombre}</p><p className="text-xs text-secondary-500">{s.duracionEstimada}</p></td>
                 <td>{s.areaNombre}</td>
                 <td>{TIPOS_HONORARIO[s.tipoHonorario]}</td>
-                <td className="whitespace-nowrap">{precioServicio(s, formatearMonto)}</td>
+                <td className="whitespace-nowrap">{precioServicio(s, formatearMonto)}{s.precioOferta !== null && s.precioOferta !== undefined && <span className="block text-xs text-secondary-500">Con {s.descuento}% de descuento</span>}</td>
                 <td>{!s.activo ? <Insignia clase="bg-secondary-200 text-secondary-600">Inactivo</Insignia> : !s.publico ? <Insignia clase="bg-warning-100 text-warning-800">Solo interno</Insignia> : <Insignia clase="bg-success-100 text-success-800">Publicado</Insignia>}</td>
                 <td className="whitespace-nowrap text-right">
                   <button type="button" className="text-primary-700 hover:underline" onClick={() => abrir(s)}>Editar</button>
@@ -118,6 +118,9 @@ function Servicios() {
                 </Campo>
                 <Campo id="s-precio" etiqueta={editando.tipoHonorario === 'por_hora' ? 'Valor hora' : 'Precio base'} opcional>
                   <input id="s-precio" type="number" min="0" step={editando.moneda === 'UF' ? '0.01' : '1'} className="input" value={editando.precioBase} onChange={cambiar('precioBase')} />
+                </Campo>
+                <Campo id="s-descuento" etiqueta="Descuento (%)" ayuda="Se rebaja del precio en la web y al cotizar. 0 para quitarlo.">
+                  <input id="s-descuento" type="number" min="0" max="90" step="1" className="input" value={editando.descuento} onChange={cambiar('descuento')} />
                 </Campo>
               </>
             )}
