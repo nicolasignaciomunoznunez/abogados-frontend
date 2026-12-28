@@ -16,6 +16,8 @@ import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
 import DialogoConfirmacion from '../../components/ui/DialogoConfirmacion';
 import Modal, { PieModal } from '../../components/ui/Modal';
 import ReunionesConsulta from '../../components/panel/ReunionesConsulta';
+import PlazoConsulta from '../../components/panel/PlazoConsulta';
+import DiagnosticoConsulta from '../../components/panel/DiagnosticoConsulta';
 import RedactorRespuesta from '../../components/panel/RedactorRespuesta';
 import CotizacionIA from '../../components/panel/CotizacionIA';
 
@@ -38,7 +40,7 @@ export default function DetalleConsulta() {
 
   if (cargando) return <Cargando />;
   if (error) return <ErrorCarga mensaje={error} onReintentar={recargar} />;
-  const { consulta: c, mensajes, adjuntos, transicionesPermitidas, iaDisponible } = datos;
+  const { consulta: c, mensajes, adjuntos, transicionesPermitidas, iaDisponible, diagnostico } = datos;
   const whatsapp = enlaceWhatsappCliente(c, nombreEstudio);
   const cerrada = ['cerrada_ganada', 'cerrada_perdida', 'descartada'].includes(c.estado);
 
@@ -128,6 +130,8 @@ export default function DetalleConsulta() {
             )}
           </article>
 
+          {diagnostico && <DiagnosticoConsulta diagnostico={diagnostico} />}
+
           {mensajes.map((m) => (
             <article key={m.id} className={clsx('rounded-xl border p-4',
               m.esInterno ? 'border-warning-200 bg-warning-50' : m.tipoAutor === 'cliente' ? 'border-secondary-200 bg-white' : 'border-primary-100 bg-primary-50/60')}>
@@ -142,6 +146,8 @@ export default function DetalleConsulta() {
         </div>
 
         <aside className="space-y-4">
+          <PlazoConsulta consulta={c} accion={accion} ocupado={ocupado} confirmar={confirmar} />
+
           <section className="card p-4 text-sm">
             <h2 className="font-semibold text-secondary-900">Cliente</h2>
             <dl className="mt-2 space-y-1.5">

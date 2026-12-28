@@ -21,6 +21,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 - `/areas`, `/areas/:slug` (servicios con precio de referencia y FAQ del área), `/equipo`, `/dudas`.
 - `/cotizar`: formulario en pasos área → servicio → caso → datos, con adjuntos, consentimiento y campo trampa para bots. Acepta `?servicio=`, `?area=` y `?busqueda=` (desde el buscador).
 - `/calculadoras`, `/calculadoras/finiquito`, `/calculadoras/pension-de-alimentos`: cálculo en el navegador (`src/domain/calculadoras.js`, con feriados legales en `fechas.js`) y botón "Cotizar este caso", que llega a `/cotizar` con el resumen escrito. UF, UTM e ingreso mínimo vienen de `GET /publico/indicadores`; `INDICADORES_RESPALDO` se usa si la API no responde.
+- `/diagnostico/despido`: 7 preguntas y un resultado con plazo para demandar, monto, precio y documentos. Preguntas y reglas vienen de la API (`docs/diagnostico-despido.md` del backend). Mientras no se publique en Catálogo y ajustes, solo lo ve el equipo y la web no lo enlaza (`InvitacionDiagnostico`). "Enviar mi caso" sigue en `/cotizar` con las respuestas adjuntas.
 - `/seguimiento/:codigo?t=`: estado y conversación sin cuenta, con un cuadro para responder o agregar información.
 - Botón de WhatsApp: flotante en la web y dentro de `/cotizar`, `/seguimiento` y `/cotizacion`, donde el mensaje ya lleva el código del caso. El número se edita en Catálogo y ajustes; vacío, no aparece.
 - `/cotizacion/:codigo?t=`: la cotización del link del correo, con PDF, aprobar (nombre + aceptación) o rechazar (motivo). Una vez aprobada, el primer abono se paga ahí mismo con Webpay (`AbonoCliente`); al volver, `&pago=` indica el resultado.
@@ -33,8 +34,8 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 **Cuenta** (`src/pages/cuenta`): ingresar, registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus casos y cotizaciones.
 
 **Panel** (`/panel`, abogado y admin; `src/pages/panel`)
-- Bandeja: abiertas, sin responder primero, con tiempo de espera y semáforo; marca las que tienen un mensaje nuevo del cliente y se actualiza sola cada minuto.
-- Consultas con filtros; detalle con conversación, plantillas en un clic (o `/atajo` + Tab), notas internas, estados, descarte, reasignación (admin) y "Crear cotización".
+- Bandeja: abiertas, arriba las que tienen un plazo legal a 15 días o menos, luego las sin responder, con tiempo de espera y semáforo; marca las que tienen un mensaje nuevo del cliente y se actualiza sola cada minuto.
+- Consultas con filtros; detalle con conversación, plantillas en un clic (o `/atajo` + Tab), notas internas, plazo legal (corregir o quitar), respuestas del diagnóstico, estados, descarte, reasignación (admin) y "Crear cotización".
 - Asistente con IA (solo si la API trae `iaDisponible`): "Sugerir con IA" rellena la respuesta y "Sugerir cotización con IA" propone un borrador. Muestra qué revisar y el texto exacto que recibió la IA; siempre envía el abogado.
 - Cotizaciones por estado; editor con ítems del catálogo, total en vivo, cuotas, forma de pago, vista previa del PDF, enviar, reenviar, copiar link, duplicar, anular e historial. "Ofrecer planes para elegir" cambia el precio único por 2 o 3 planes, cada uno con sus ítems y forma de pago (`PlanesCotizacion`). Editar una enviada pide confirmar porque crea una nueva versión.
 - Llamar hoy (`/panel/seguimiento`, con el número en el menú): cotizaciones sin respuesta, con el motivo, llamada o WhatsApp en un clic y "Anotar contacto" (resultado, nota y cuándo volver a llamar). Los días de espera se cambian en Catálogo y ajustes.

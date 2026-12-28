@@ -25,7 +25,7 @@ const ENLACES = [
 ];
 
 // Estas páginas traen su propio botón de WhatsApp (con el código del caso cuando existe)
-const CON_BOTON_PROPIO = /^\/(cotizar|seguimiento|cotizacion)(\/|$)/;
+const CON_BOTON_PROPIO = /^\/(cotizar|seguimiento|cotizacion|diagnostico)(\/|$)/;
 
 export default function LayoutSitio() {
   const { estudio, areas, cargar } = useEstudioStore();

@@ -1,6 +1,12 @@
 // Título y descripción de las páginas pensadas para Google. Los usan la app (hooks/useSeo)
 // y vite.config.js, que genera un HTML propio por página en el build.
 export const SEO = {
+  '/diagnostico/despido': {
+    titulo: '¿Te despidieron? Revisa tu caso gratis | DJN Abogados',
+    descripcion: 'Responde 7 preguntas y descubre hasta cuándo puedes demandar por tu despido en Chile, qué documentos juntar y cuánto costaría. Gratis y sin registro.',
+    // Se publica desde el panel: mientras tanto no se le ofrece a Google. Al publicarlo, borrar esta línea.
+    fueraDelMapa: true,
+  },
   '/calculadoras': {
     titulo: 'Calculadoras legales gratis | DJN Abogados',
     descripcion: 'Calcula gratis tu finiquito o la pensión de alimentos en Chile, con los topes y valores vigentes. Sin registro y en un minuto.',

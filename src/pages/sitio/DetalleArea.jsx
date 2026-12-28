@@ -5,6 +5,7 @@ import { useCarga } from '../../hooks/useCarga';
 import { useEstudioStore } from '../../stores/estudioStore';
 import { Cargando, ErrorCarga, EstadoVacio } from '../../components/ui/Basicos';
 import TarjetaServicio from '../../components/sitio/TarjetaServicio';
+import InvitacionDiagnostico from '../../components/sitio/InvitacionDiagnostico';
 import ListaFaq from '../../components/sitio/ListaFaq';
 import TarjetasCalculadoras from '../../components/calculadoras/TarjetasCalculadoras';
 import BuscadorDudas from '../../components/sitio/BuscadorDudas';
@@ -29,6 +30,7 @@ export default function DetalleArea() {
         <img src={fotoArea(slug)} alt="" width="800" height="450" className="h-48 w-full object-cover md:h-full md:max-h-80" />
       </div>
 
+      {slug === 'laboral' && <InvitacionDiagnostico className="mt-6" />}
       <div className="mt-6 empty:hidden"><TarjetasCalculadoras area={slug} /></div>
 
       {cargando ? <Cargando /> : error ? <ErrorCarga mensaje={error} onReintentar={recargar} /> : (

@@ -333,6 +333,9 @@ const ETIQUETAS_AJUSTE = {
   'cotizaciones.retencionPorcentaje': 'Retención informativa (%)',
   'pagos.valorUf': 'Valor de la UF de hoy (en pesos)',
   'pagos.valorUfFecha': 'Fecha del valor UF',
+  'diagnostico.despido.publicado': 'Diagnóstico de despido',
+  'diagnostico.despido.servicioRevision': 'Diagnóstico de despido: servicio para revisar el finiquito',
+  'diagnostico.despido.servicioDemanda': 'Diagnóstico de despido: servicio para demandar',
   'calculadoras.ingresoMinimo': 'Calculadoras: ingreso mínimo',
   'calculadoras.ingresoMinimoReducido': 'Calculadoras: ingreso mínimo, menores de 18 y mayores de 65',
   'calculadoras.ingresoMinimoDesde': 'Calculadoras: ingreso mínimo vigente desde',
@@ -366,6 +369,14 @@ function Ajustes() {
         <Campo key={a.clave} id={`aj-${a.clave}`} etiqueta={ETIQUETAS_AJUSTE[a.clave] || a.clave} ayuda={a.descripcion}>
           {a.clave.endsWith('condiciones') ? (
             <textarea id={`aj-${a.clave}`} rows={5} className="input" value={actuales[a.clave]} onChange={(e) => setValores({ ...actuales, [a.clave]: e.target.value })} />
+          ) : a.clave === 'diagnostico.despido.publicado' ? (
+            <>
+              <select id={`aj-${a.clave}`} className="input" value={actuales[a.clave]} onChange={(e) => setValores({ ...actuales, [a.clave]: e.target.value })}>
+                <option value="0">Borrador: solo lo ve el equipo</option>
+                <option value="1">Publicado en la web</option>
+              </select>
+              <a href="/diagnostico/despido" target="_blank" rel="noreferrer" className="mt-1.5 inline-block text-sm font-medium text-primary-700 hover:underline">Probar el diagnóstico</a>
+            </>
           ) : (
             <input id={`aj-${a.clave}`} className="input" value={actuales[a.clave]} onChange={(e) => setValores({ ...actuales, [a.clave]: e.target.value })} />
           )}

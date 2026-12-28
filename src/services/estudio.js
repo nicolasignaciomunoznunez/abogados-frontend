@@ -12,6 +12,8 @@ export const publico = {
   faq: (area) => d(api.get('/publico/faq', { params: area ? { area } : {} })),
   buscarFaq: (q, area) => d(api.get('/publico/faq/buscar', { params: { q, ...(area ? { area } : {}) } })),
   feedbackFaq: (id, util, busquedaId) => d(api.post(`/publico/faq/${id}/feedback`, { util, busquedaId })),
+  preguntasDiagnostico: (tipo) => d(api.get(`/publico/diagnosticos/${tipo}`)),
+  diagnosticar: (tipo, respuestas) => d(api.post(`/publico/diagnosticos/${tipo}`, { respuestas })),
   enviarConsulta: (formData) => d(api.post('/publico/consultas', formData, { timeout: 120000 })),
   seguimiento: (codigo, t) => d(api.get(`/publico/consultas/${encodeURIComponent(codigo)}`, { params: { t } })),
   escribirMensaje: (codigo, t, cuerpo) => d(api.post(`/publico/consultas/${encodeURIComponent(codigo)}/mensajes`, { cuerpo }, { params: { t } })),
@@ -58,6 +60,8 @@ export const consultas = {
   obtener: (id) => d(api.get(`/consultas/${id}`)),
   cambiarEstado: (id, estado) => d(api.patch(`/consultas/${id}/estado`, { estado })),
   asignar: (id, abogadoId) => d(api.patch(`/consultas/${id}/asignar`, { abogadoId })),
+  fijarPlazo: (id, datos) => d(api.put(`/consultas/${id}/plazo`, datos)),
+  quitarPlazo: (id) => d(api.delete(`/consultas/${id}/plazo`)),
   descartar: (id, motivo) => d(api.post(`/consultas/${id}/descartar`, { motivo })),
   enviarMensaje: (id, datos) => d(api.post(`/consultas/${id}/mensajes`, datos)),
   // La IA puede tardar: más espera que el resto de la API

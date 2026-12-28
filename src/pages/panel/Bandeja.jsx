@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { consultas } from '../../services/estudio';
 import { useCarga } from '../../hooks/useCarga';
 import { ESTADOS_CONSULTA, URGENCIAS, SEMAFORO } from '../../domain/consultas';
+import { NIVEL_PLAZO, cuantoFalta } from '../../domain/plazos';
 import { duracion, tiempoRelativo } from '../../utils/formato';
 import { Cargando, ErrorCarga, EstadoVacio, Insignia } from '../../components/ui/Basicos';
 import EncabezadoPagina from '../../components/ui/EncabezadoPagina';
@@ -11,7 +12,7 @@ import Semaforo from '../../components/panel/Semaforo';
 
 const CADA_MS = 60000;
 
-// Bandeja: consultas abiertas, las sin responder primero y ordenadas por tiempo de espera
+// Bandeja: consultas abiertas, primero las que tienen un plazo legal por vencer, luego las sin responder primero y ordenadas por tiempo de espera
 export default function Bandeja() {
   const { datos, cargando, error, recargar } = useCarga(() => consultas.bandeja());
 
@@ -39,7 +40,7 @@ export default function Bandeja() {
         <ul className="space-y-2">
           {datos.consultas.map((c) => (
             <li key={c.id}>
-              <Link to={`/panel/consultas/${c.id}`} className={clsx('card flex flex-col gap-2 p-4 hover:border-primary-400 sm:flex-row sm:items-center', c.semaforo === 'rojo' && 'border-l-4 border-l-error-500')}>
+              <Link to={`/panel/consultas/${c.id}`} className={clsx('card flex flex-col gap-2 p-4 hover:border-primary-400 sm:flex-row sm:items-center', (c.semaforo === 'rojo' || c.plazo?.nivel === 'critico') && 'border-l-4 border-l-error-500')}>
                 <div className="flex items-center gap-3 sm:w-40">
                   <Semaforo valor={c.semaforo} />
                   <span className="text-sm font-medium text-secondary-900">{c.semaforo === 'respondida' ? 'Respondida' : duracion(c.minutosEspera)}</span>
@@ -49,6 +50,9 @@ export default function Bandeja() {
                     {c.nombre} <span className="font-normal text-secondary-500">· {c.codigo}</span>
                   </p>
                   <p className="truncate text-sm text-secondary-600">{c.descripcion}</p>
+                  {c.plazo && (
+                    <p className="mt-1.5"><Insignia clase={NIVEL_PLAZO[c.plazo.nivel]}>{c.plazo.titulo}: {cuantoFalta(c.plazo.dias)}</Insignia></p>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs sm:justify-end">
                   {c.clienteEscribio && <Insignia clase="bg-acento-100 text-acento-800">Mensaje nuevo</Insignia>}

@@ -24,7 +24,7 @@ const EXTENSIONES = '.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx';
 
 export default function Cotizar() {
   const [params] = useSearchParams();
-  const { state } = useLocation(); // las calculadoras mandan aquí el resumen del cálculo
+  const { state } = useLocation(); // las calculadoras y el diagnóstico mandan aquí su resumen
   const { areas, estudio } = useEstudioStore();
   const [servicios, setServicios] = useState(null);
   const [paso, setPaso] = useState(0);
@@ -38,7 +38,7 @@ export default function Cotizar() {
     servicioId: params.get('servicio') || '',
     tipo: 'cotizacion',
     descripcion: state?.descripcion || '',
-    urgencia: 'media',
+    urgencia: state?.urgencia || 'media',
     nombre: '',
     email: '',
     telefono: '',
@@ -116,6 +116,7 @@ export default function Cotizar() {
     if (params.get('busqueda')) fd.append('busquedaId', params.get('busqueda'));
     fd.append('origen', params.get('origen') || 'web');
     for (const [k, v] of Object.entries(campos)) if (v !== '' && v !== null) fd.append(k, v);
+    if (state?.diagnostico) fd.append('diagnostico', JSON.stringify(state.diagnostico));
     archivos.forEach((f) => fd.append('adjuntos', f));
     try {
       setResultado(await publico.enviarConsulta(fd));
@@ -232,6 +233,8 @@ export default function Cotizar() {
               </p>
             )}
 
+            {state?.diagnostico && <p className="text-sm text-secondary-600">Adjuntamos las respuestas de tu diagnóstico: el abogado las verá junto con tu caso.</p>}
+
             {paso === 2 && (
               <>
                 <fieldset>
@@ -300,7 +303,7 @@ export default function Cotizar() {
                 <div>
                   <label className="flex items-start gap-2 text-sm text-secondary-700">
                     <input id="consentimientoDatos" type="checkbox" className="mt-1" checked={datos.consentimientoDatos} onChange={cambiar('consentimientoDatos')} />
-                    Acepto que el estudio use mis datos solo para responder esta consulta y preparar una cotización (Ley 19.628).
+                    Acepto que el estudio use mis datos solo para responder esta consulta y preparar una cotización (Ley 19.628).{state?.diagnostico && ' Esto incluye las respuestas de mi diagnóstico, que pueden tener datos sensibles, como salud, embarazo o afiliación sindical.'}
                   </label>
                   {errores.consentimientoDatos && <p className="mt-1 text-sm text-error-600">{errores.consentimientoDatos}</p>}
                 </div>
