@@ -4,9 +4,10 @@ import { casos, cotizaciones } from '../../services/estudio';
 import { useCarga } from '../../hooks/useCarga';
 import { useAuthStore } from '../../stores/authStore';
 import { ESTADOS_CASO } from '../../domain/casos';
-import { ESTADOS_COTIZACION } from '../../domain/cotizaciones';
+import { ESTADOS_COTIZACION, conPlan, planPrincipal } from '../../domain/cotizaciones';
 import { formatearMonto, formatearFecha } from '../../utils/formato';
 import { Cargando, ErrorCarga, EstadoVacio, Insignia } from '../../components/ui/Basicos';
+import ElegirPlan from '../../components/ElegirPlan';
 import ResumenCotizacion from '../../components/ResumenCotizacion';
 import Modal from '../../components/ui/Modal';
 
@@ -17,6 +18,8 @@ export default function MiCuenta() {
   const { datos, cargando, error, recargar } = useCarga(() => cotizaciones.listar({ limite: 100 }));
   const misCasos = useCarga(() => casos.listar({ limite: 100 }));
   const [detalle, setDetalle] = useState(null);
+  const [planId, setPlanId] = useState(null);
+  const plan = detalle && !detalle.planElegido ? detalle.planes?.find((p) => p.id === planId) || planPrincipal(detalle.planes) : null;
 
   const abrir = async (id) => {
     const r = await cotizaciones.obtener(id).catch(() => null);
@@ -70,7 +73,7 @@ export default function MiCuenta() {
                     <span className="text-sm text-secondary-500">{c.codigo} · enviada {formatearFecha(c.fechaEnvio)} · vence {formatearFecha(c.fechaVencimiento)}</span>
                   </span>
                   <span className="flex items-center gap-3">
-                    <span className="font-semibold">{formatearMonto(c.total, c.moneda)}</span>
+                    <span className="font-semibold">{c.numeroPlanes > 0 && !c.planElegido ? `${c.numeroPlanes} planes` : formatearMonto(c.total, c.moneda)}</span>
                     <Insignia clase={ESTADOS_COTIZACION[c.estado]?.clase}>{ESTADOS_COTIZACION[c.estado]?.etiqueta}</Insignia>
                   </span>
                 </button>
@@ -83,7 +86,8 @@ export default function MiCuenta() {
       <Modal abierto={!!detalle} onCerrar={() => setDetalle(null)} titulo={detalle?.titulo} antetitulo={detalle?.codigo} ancho="lg">
         {detalle && (
           <>
-            <ResumenCotizacion cotizacion={detalle} />
+            {plan && <div className="mb-6"><ElegirPlan planes={detalle.planes} moneda={detalle.moneda} elegidoId={plan.id} onElegir={setPlanId} /></div>}
+            <ResumenCotizacion cotizacion={conPlan(detalle, plan)} />
             {['enviada', 'vista'].includes(detalle.estado) && (
               <p className="mt-6 rounded-lg bg-acento-50 px-4 py-3 text-sm text-acento-900">Para aprobar o rechazar, usa el botón del correo que te enviamos con esta cotización.</p>
             )}

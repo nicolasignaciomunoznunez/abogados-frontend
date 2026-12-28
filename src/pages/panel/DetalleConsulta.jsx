@@ -10,7 +10,7 @@ import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { ESTADOS_CONSULTA, URGENCIAS, ETIQUETA_TRANSICION } from '../../domain/consultas';
 import { enlaceWhatsappCliente } from '../../domain/whatsapp';
 import { useEstudioStore } from '../../stores/estudioStore';
-import { ESTADOS_COTIZACION } from '../../domain/cotizaciones';
+import { ESTADOS_COTIZACION, textoPlanes } from '../../domain/cotizaciones';
 import { formatearFechaHora, formatearBytes, formatearMonto, duracion } from '../../utils/formato';
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
 import DialogoConfirmacion from '../../components/ui/DialogoConfirmacion';
@@ -176,7 +176,7 @@ export default function DetalleConsulta() {
                 {cots.datos.cotizaciones.map((q) => (
                   <li key={q.id}>
                     <Link to={`/panel/cotizaciones/${q.id}`} className="flex items-center justify-between gap-2 rounded-lg border border-secondary-200 px-3 py-2 hover:bg-secondary-50">
-                      <span><span className="font-medium">{q.codigo}</span> <span className="text-secondary-500">v{q.version}</span><br /><span className="text-xs">{formatearMonto(q.total, q.moneda)}</span></span>
+                      <span><span className="font-medium">{q.codigo}</span> <span className="text-secondary-500">v{q.version}</span><br /><span className="text-xs">{formatearMonto(q.total, q.moneda)}{textoPlanes(q) && ` · ${textoPlanes(q)}`}</span></span>
                       <Insignia clase={ESTADOS_COTIZACION[q.estado]?.clase}>{ESTADOS_COTIZACION[q.estado]?.etiqueta}</Insignia>
                     </Link>
                   </li>

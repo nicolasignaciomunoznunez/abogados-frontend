@@ -17,7 +17,7 @@ export const publico = {
   escribirMensaje: (codigo, t, cuerpo) => d(api.post(`/publico/consultas/${encodeURIComponent(codigo)}/mensajes`, { cuerpo }, { params: { t } })),
   cotizacion: (codigo, t) => d(api.get(`/publico/cotizaciones/${encodeURIComponent(codigo)}`, { params: { t } })),
   pdfCotizacionUrl: (codigo, t) => `${api.defaults.baseURL}/publico/cotizaciones/${encodeURIComponent(codigo)}/pdf?t=${encodeURIComponent(t)}`,
-  aprobar: (codigo, t, nombre) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/aprobar`, { nombre, aceptaCondiciones: true }, { params: { t } })),
+  aprobar: (codigo, t, nombre, planId) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/aprobar`, { nombre, aceptaCondiciones: true, planId }, { params: { t } })),
   rechazar: (codigo, t, motivo) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/rechazar`, { motivo }, { params: { t } })),
   pagarAbono: (codigo, t) => d(api.post(`/publico/cotizaciones/${encodeURIComponent(codigo)}/pagar`, null, { params: { t } })),
   caso: (codigo, t) => d(api.get(`/publico/casos/${encodeURIComponent(codigo)}`, { params: { t } })),
@@ -62,7 +62,7 @@ export const consultas = {
   enviarMensaje: (id, datos) => d(api.post(`/consultas/${id}/mensajes`, datos)),
   // La IA puede tardar: más espera que el resto de la API
   sugerirRespuesta: (id, indicaciones) => d(api.post(`/consultas/${id}/ia/respuesta`, { indicaciones }, { timeout: 120000 })),
-  sugerirCotizacion: (id, indicaciones) => d(api.post(`/consultas/${id}/ia/cotizacion`, { indicaciones }, { timeout: 120000 })),
+  sugerirCotizacion: (id, { conPlanes = false } = {}) => d(api.post(`/consultas/${id}/ia/cotizacion`, { conPlanes }, { timeout: 120000 })),
   adjuntoUrl: (id, adjuntoId) => `/consultas/${id}/adjuntos/${adjuntoId}`,
 };
 
@@ -83,6 +83,7 @@ export const cotizaciones = {
   actualizarItem: (id, itemId, item) => d(api.put(`/cotizaciones/${id}/items/${itemId}`, item)),
   eliminarItem: (id, itemId) => d(api.delete(`/cotizaciones/${id}/items/${itemId}`)),
   guardarCuotas: (id, cuotas) => d(api.put(`/cotizaciones/${id}/cuotas`, { cuotas })),
+  guardarPlanes: (id, planes) => d(api.put(`/cotizaciones/${id}/planes`, { planes })),
   enviar: (id) => d(api.post(`/cotizaciones/${id}/enviar`)),
   reenviar: (id) => d(api.post(`/cotizaciones/${id}/reenviar`)),
   anular: (id, motivo) => d(api.post(`/cotizaciones/${id}/anular`, { motivo })),

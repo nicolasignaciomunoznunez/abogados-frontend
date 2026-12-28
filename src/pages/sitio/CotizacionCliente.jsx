@@ -4,9 +4,10 @@ import toast from 'react-hot-toast';
 import { publico } from '../../services/estudio';
 import { mensajeError } from '../../services/api';
 import { useCarga } from '../../hooks/useCarga';
-import { ESTADOS_COTIZACION } from '../../domain/cotizaciones';
+import { ESTADOS_COTIZACION, conPlan, planPrincipal, precioHonorarios } from '../../domain/cotizaciones';
 import { formatearMonto, formatearFecha, formatearFechaHora } from '../../utils/formato';
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
+import ElegirPlan from '../../components/ElegirPlan';
 import ResumenCotizacion from '../../components/ResumenCotizacion';
 import AbonoCliente from '../../components/sitio/AbonoCliente';
 import Modal, { PieModal } from '../../components/ui/Modal';
@@ -21,6 +22,7 @@ export default function CotizacionCliente() {
   const t = params.get('t') || '';
   const { datos, cargando, error, setDatos, recargar } = useCarga(() => publico.cotizacion(codigo, t), [codigo, t]);
   const [modal, setModal] = useState(null); // 'aprobar' | 'rechazar'
+  const [planId, setPlanId] = useState(null);
   const [nombre, setNombre] = useState('');
   const [acepta, setAcepta] = useState(false);
   const [motivo, setMotivo] = useState('');
@@ -29,7 +31,9 @@ export default function CotizacionCliente() {
 
   if (cargando) return <Cargando />;
   if (error) return <div className="contenedor max-w-2xl py-16"><ErrorCarga mensaje={error} /></div>;
-  const c = datos.cotizacion;
+  const conPlanes = datos.cotizacion.planes?.length > 0 && !datos.cotizacion.planElegido;
+  const plan = conPlanes ? datos.cotizacion.planes.find((p) => p.id === planId) || planPrincipal(datos.cotizacion.planes) : null;
+  const c = conPlan(datos.cotizacion, plan);
   const estado = ESTADOS_COTIZACION[c.estado];
 
   const responder = async (e) => {
@@ -45,7 +49,7 @@ export default function CotizacionCliente() {
     }
     setEnviando(true);
     try {
-      const r = modal === 'aprobar' ? await publico.aprobar(codigo, t, nombre.trim()) : await publico.rechazar(codigo, t, motivo.trim());
+      const r = modal === 'aprobar' ? await publico.aprobar(codigo, t, nombre.trim(), plan?.id) : await publico.rechazar(codigo, t, motivo.trim());
       toast.success(r.message);
       setDatos({ cotizacion: r.cotizacion });
       setModal(null);
@@ -67,9 +71,12 @@ export default function CotizacionCliente() {
         <Insignia clase={estado?.clase}>{estado?.etiqueta}</Insignia>
       </div>
 
+      {plan && <div className="mt-8"><ElegirPlan planes={c.planes} moneda={c.moneda} elegidoId={plan.id} onElegir={setPlanId} /></div>}
+
       <div className="mt-6 card p-5 sm:p-8">
+        {(plan || c.planElegido) && <h2 className="mb-4 font-heading text-xl font-semibold text-primary-900">{plan ? `Detalle del plan ${plan.nombre}` : `Elegiste el plan ${c.planElegido}`}</h2>}
         <div className="mb-6 flex flex-wrap justify-between gap-4 border-b border-secondary-100 pb-4 text-sm">
-          <div><p className="text-secondary-500">Total</p><p className="text-2xl font-semibold text-primary-900">{formatearMonto(c.total, c.moneda)}</p></div>
+          <div><p className="text-secondary-500">Total</p><p className="text-2xl font-semibold text-primary-900">{precioHonorarios(c, formatearMonto)}</p></div>
           <div><p className="text-secondary-500">Enviada</p><p>{formatearFecha(c.fechaEnvio)}</p></div>
           <div><p className="text-secondary-500">Válida hasta</p><p>{formatearFecha(c.fechaVencimiento)}</p></div>
         </div>
@@ -82,7 +89,7 @@ export default function CotizacionCliente() {
         {c.puedeResponder && (
           <div className="flex gap-3 sm:ml-auto [&>*]:flex-1 sm:[&>*]:flex-none">
             <button type="button" className="btn-secondary" onClick={() => { setModal('rechazar'); setErrorModal(null); }}>Rechazar</button>
-            <button type="button" className="btn-acento" onClick={() => { setModal('aprobar'); setErrorModal(null); }}>Aprobar cotización</button>
+            <button type="button" className="btn-acento" onClick={() => { setModal('aprobar'); setErrorModal(null); }}>{plan ? `Aprobar plan ${plan.nombre}` : 'Aprobar cotización'}</button>
           </div>
         )}
       </div>
@@ -109,7 +116,7 @@ export default function CotizacionCliente() {
       <Modal
         abierto={!!modal}
         onCerrar={() => !enviando && setModal(null)}
-        titulo={modal === 'aprobar' ? 'Aprobar cotización' : 'Rechazar cotización'}
+        titulo={modal === 'rechazar' ? 'Rechazar cotización' : plan ? `Aprobar plan ${plan.nombre}` : 'Aprobar cotización'}
         pie={(
           <PieModal onCancelar={() => setModal(null)} deshabilitado={enviando}>
             <button type="submit" form="form-respuesta" className={modal === 'aprobar' ? 'btn-acento' : 'btn-danger'} disabled={enviando}>
@@ -121,13 +128,13 @@ export default function CotizacionCliente() {
         <form id="form-respuesta" onSubmit={responder} className="space-y-4">
           {modal === 'aprobar' ? (
             <>
-              <p className="text-sm text-secondary-600">Al aprobar aceptas los honorarios ({formatearMonto(c.total, c.moneda)}), la forma de pago y las condiciones de esta cotización.{c.abono?.disponible ? ` Después podrás pagar el primer abono (${formatearMonto(c.abono.monto)}) con Webpay.` : ''} Guardamos tu nombre, la fecha y la IP como registro.</p>
+              <p className="text-sm text-secondary-600">Al aprobar aceptas los honorarios {plan ? `del plan ${plan.nombre} ` : ''}({precioHonorarios(c, formatearMonto)}), la forma de pago y las condiciones de esta cotización.{c.abono?.disponible ? ` Después podrás pagar el primer abono (${formatearMonto(c.abono.monto)}) con Webpay.` : ''} Guardamos tu nombre, la fecha y la IP como registro.</p>
               <Campo id="nombre-aprueba" etiqueta="Tu nombre completo">
                 <input id="nombre-aprueba" className="input" autoComplete="name" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={120} data-autofocus />
               </Campo>
               <label className="flex items-start gap-2 text-sm">
                 <input type="checkbox" className="mt-1" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
-                Leí y acepto la cotización {c.codigo}.
+                Leí y acepto la cotización {c.codigo}{plan ? `, plan ${plan.nombre}` : ''}.
               </label>
             </>
           ) : (

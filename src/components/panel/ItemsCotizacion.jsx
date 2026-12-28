@@ -5,7 +5,7 @@ import { formatearMonto } from '../../utils/formato';
 
 /**
  * Ítems de la cotización: edición local con total en vivo; cada fila se guarda al salir del campo.
- * `onGuardar(item)` crea o actualiza; `onEliminar(item)` borra.
+ * `onGuardar(item, servicio)` crea (con el servicio del catálogo, si viene de ahí) o actualiza; `onEliminar(item)` borra.
  */
 export default function ItemsCotizacion({ cotizacion, items, setItems, soloLectura, onGuardar, onEliminar }) {
   const [servicios, setServicios] = useState([]);
@@ -31,7 +31,7 @@ export default function ItemsCotizacion({ cotizacion, items, setItems, soloLectu
     if (!s) return;
     const item = { servicioId: s.id };
     if (s.moneda !== cotizacion.moneda) item.precioUnitario = 0;
-    onGuardar(item);
+    onGuardar(item, s);
     setServicioId('');
   };
 
@@ -46,7 +46,7 @@ export default function ItemsCotizacion({ cotizacion, items, setItems, soloLectu
             {items.map((it, idx) => {
               const sub = (Number(it.cantidad) || 0) * (Number(it.precioUnitario) || 0);
               return (
-                <tr key={it.id}>
+                <tr key={it.id ?? `nuevo-${idx}`}>
                   <td>
                     {soloLectura ? (
                       <><p className="font-medium">{it.descripcion}</p>{it.detalle && <p className="whitespace-pre-line text-xs text-secondary-500">{it.detalle}</p>}</>

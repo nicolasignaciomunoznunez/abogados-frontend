@@ -8,7 +8,7 @@ import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { useEstudioStore } from '../../stores/estudioStore';
 import {
   ESTADOS_COTIZACION, FORMAS_PAGO, EVENTOS, ESTADOS_FINALES, ESTADOS_ABIERTOS, ESTADOS_CON_NUEVA_VERSION,
-  calcularTotales, sumaCuotas, repartirCuotas,
+  calcularTotales, cuotasAFormulario, planParaGuardar, planesIniciales, precioHonorarios,
 } from '../../domain/cotizaciones';
 import { formatearMonto, formatearFecha, formatearFechaHora } from '../../utils/formato';
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
@@ -17,7 +17,9 @@ import Modal, { PieModal } from '../../components/ui/Modal';
 import Campo from '../../components/ui/Campo';
 import Spinner from '../../components/ui/Spinner';
 import AbonoPanel from '../../components/panel/AbonoPanel';
+import CuotasCotizacion from '../../components/panel/CuotasCotizacion';
 import ItemsCotizacion from '../../components/panel/ItemsCotizacion';
+import PlanesCotizacion from '../../components/panel/PlanesCotizacion';
 
 const CAMPOS = ['titulo', 'nombreCliente', 'emailCliente', 'rutCliente', 'descripcionCaso', 'moneda', 'formaPago', 'porcentajeLitis',
   'descuento', 'validezDias', 'gastosNoIncluidos', 'condiciones', 'notasInternas', 'areaId'];
@@ -38,7 +40,7 @@ export default function EditorCotizacion() {
   const [pdf, setPdf] = useState(null);
   const [anulando, setAnulando] = useState(false);
   const [motivoAnular, setMotivoAnular] = useState('');
-  const [nCuotas, setNCuotas] = useState(3);
+  const [planesPendientes, setPlanesPendientes] = useState(false);
 
   const c = datos?.cotizacion;
   const anterior = useRef(null);
@@ -54,7 +56,7 @@ export default function EditorCotizacion() {
       return nuevo;
     });
     setItems(c.items.map((i) => ({ ...i })));
-    setCuotas(c.cuotas.map((q) => ({ descripcion: q.descripcion || '', monto: q.monto, fechaEstimada: q.fechaEstimada || '' })));
+    setCuotas(cuotasAFormulario(c.cuotas));
   }, [c]);
 
   useEffect(() => () => { if (pdf) URL.revokeObjectURL(pdf); }, [pdf]);
@@ -68,7 +70,9 @@ export default function EditorCotizacion() {
   const { subtotal, total } = calcularTotales(items, form.descuento, moneda);
   const usaCuotas = ['cuotas', 'mixto'].includes(form.formaPago);
   const usaLitis = ['cuota_litis', 'mixto'].includes(form.formaPago);
-  const diferenciaCuotas = usaCuotas && cuotas.length ? Math.round((sumaCuotas(cuotas) - total) * 100) / 100 : 0;
+  // Aprobada: la cotización ya es la del plan elegido y se muestra como una de un solo precio
+  const conPlanes = c.planes.length > 0 && !c.planElegido;
+  const errorParaEnviar = conPlanes && planesPendientes ? 'guarda los cambios de los planes' : datos.errorParaEnviar;
 
   // Editar una enviada crea otra versión y anula el link: se pide confirmar una vez
   const puedeEditar = async () => {
@@ -135,6 +139,13 @@ export default function EditorCotizacion() {
 
   const guardarCuotas = () => ejecutar(() => cotizaciones.guardarCuotas(c.id, cuotas.map((q) => ({ ...q, monto: Number(q.monto), fechaEstimada: q.fechaEstimada || null }))));
 
+  const guardarPlanes = (planes) => ejecutar(() => cotizaciones.guardarPlanes(c.id, planes));
+  const quitarPlanes = async () => {
+    const queda = c.planes.find((p) => p.recomendado) || c.planes[0];
+    if (!(await confirmar({ titulo: '¿Volver a un solo precio?', mensaje: `Queda lo guardado en el plan "${queda.nombre}" y se borran los demás.`, accion: 'Quitar los planes', peligro: true }))) return;
+    if (await guardarPlanes([])) setPlanesPendientes(false);
+  };
+
   const enviar = async () => {
     if (!(await confirmar({ titulo: `¿Enviar ${c.codigo} a ${c.emailCliente}?`, mensaje: `Le llega un correo con el resumen, el PDF y el link para aprobar. Vence en ${c.validezDias} días.`, accion: 'Enviar cotización' }))) return;
     ejecutar(() => cotizaciones.enviar(c.id), { editar: false });
@@ -191,7 +202,7 @@ export default function EditorCotizacion() {
 
       <div className="flex flex-wrap gap-2">
         {c.estado === 'borrador' && (
-          <button type="button" className="btn-acento" onClick={enviar} disabled={ocupado || !!datos.errorParaEnviar} title={datos.errorParaEnviar || ''}>Enviar al cliente</button>
+          <button type="button" className="btn-acento" onClick={enviar} disabled={ocupado || !!errorParaEnviar} title={errorParaEnviar || ''}>Enviar al cliente</button>
         )}
         {c.estado === 'aprobada' && <button type="button" className="btn-primary" onClick={abrirCaso} disabled={ocupado}>{datos.casoId ? 'Ir al caso' : 'Abrir el caso'}</button>}
         {ESTADOS_ABIERTOS.includes(c.estado) && <button type="button" className="btn-secondary" onClick={reenviar} disabled={ocupado}>Reenviar correo</button>}
@@ -200,9 +211,9 @@ export default function EditorCotizacion() {
         <button type="button" className="btn-secondary" onClick={duplicar} disabled={ocupado}>Duplicar</button>
         {!final && <button type="button" className="btn-ghost text-error-700" onClick={() => setAnulando(true)}>Anular</button>}
       </div>
-      {c.estado === 'borrador' && datos.errorParaEnviar && <p className="rounded-lg bg-warning-50 px-4 py-2 text-sm text-warning-800">Para enviar: {datos.errorParaEnviar}</p>}
+      {c.estado === 'borrador' && errorParaEnviar && <p className="rounded-lg bg-warning-50 px-4 py-2 text-sm text-warning-800">Para enviar: {errorParaEnviar}</p>}
       {ESTADOS_CON_NUEVA_VERSION.includes(c.estado) && <p className="rounded-lg bg-primary-50 px-4 py-2 text-sm text-primary-800">Si cambias algo se crea la versión {c.version + 1} y el link actual deja de funcionar.</p>}
-      {c.estado === 'aprobada' && <p className="rounded-lg bg-success-50 px-4 py-2 text-sm text-success-800">Aprobada por {c.aprobadaPorNombre} el {formatearFechaHora(c.fechaRespuesta)}{c.aprobadaIp ? ` (IP ${c.aprobadaIp})` : ''}.</p>}
+      {c.estado === 'aprobada' && <p className="rounded-lg bg-success-50 px-4 py-2 text-sm text-success-800">Aprobada{c.planElegido ? ` con el plan ${c.planElegido}` : ''} por {c.aprobadaPorNombre} el {formatearFechaHora(c.fechaRespuesta)}{c.aprobadaIp ? ` (IP ${c.aprobadaIp})` : ''}.</p>}
       {c.estado === 'rechazada' && <p className="rounded-lg bg-error-50 px-4 py-2 text-sm text-error-700">Rechazada el {formatearFechaHora(c.fechaRespuesta)}: {c.motivoRechazo}</p>}
 
       <div className="grid gap-6 xl:grid-cols-3">
@@ -225,8 +236,15 @@ export default function EditorCotizacion() {
             </fieldset>
           </form>
 
+          {conPlanes ? (
+            <PlanesCotizacion key={c.id} cotizacion={c} moneda={moneda} soloLectura={final} ocupado={ocupado}
+              onGuardar={guardarPlanes} onQuitar={quitarPlanes} onPendiente={setPlanesPendientes} />
+          ) : (
           <section className="card p-5">
-            <h2 className="mb-3 font-semibold text-secondary-900">Honorarios</h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold text-secondary-900">{c.planElegido ? `Honorarios del plan ${c.planElegido}` : 'Honorarios'}</h2>
+              {!final && <button type="button" className="btn-secondary" onClick={() => guardarPlanes(planesIniciales(c).map(planParaGuardar))} disabled={ocupado}>Ofrecer planes para elegir</button>}
+            </div>
             <ItemsCotizacion cotizacion={{ ...c, moneda }} items={items} setItems={setItems} soloLectura={final} onGuardar={guardarItem} onEliminar={eliminarItem} />
             <div className="mt-4 flex flex-col items-end gap-1 text-sm">
               <p>Subtotal: <span className="inline-block w-32 text-right">{m(subtotal)}</span></p>
@@ -239,61 +257,35 @@ export default function EditorCotizacion() {
               {Number(c.retencion) > 0 && <p className="text-xs text-secondary-500">Retención informativa: {m(c.retencion)}</p>}
             </div>
           </section>
+          )}
 
           <section className="card space-y-4 p-5">
-            <h2 className="font-semibold text-secondary-900">Forma de pago y condiciones</h2>
+            <h2 className="font-semibold text-secondary-900">{conPlanes ? 'Moneda, validez y condiciones' : 'Forma de pago y condiciones'}</h2>
             <fieldset disabled={final} className="grid gap-4 sm:grid-cols-3">
-              <Campo id="formaPago" etiqueta="Forma de pago">
-                <select id="formaPago" className="input" value={form.formaPago} onChange={cambiarYGuardar('formaPago')}>
-                  {Object.entries(FORMAS_PAGO).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-                </select>
-              </Campo>
+              {!conPlanes && (
+                <Campo id="formaPago" etiqueta="Forma de pago">
+                  <select id="formaPago" className="input" value={form.formaPago} onChange={cambiarYGuardar('formaPago')}>
+                    {Object.entries(FORMAS_PAGO).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                  </select>
+                </Campo>
+              )}
               <Campo id="moneda" etiqueta="Moneda">
                 <select id="moneda" className="input" value={form.moneda} onChange={cambiarYGuardar('moneda')}><option value="CLP">CLP</option><option value="UF">UF</option></select>
               </Campo>
               <Campo id="validezDias" etiqueta="Validez (días)">
                 <input id="validezDias" type="number" min="1" max="365" className="input" value={form.validezDias} onChange={cambiar('validezDias')} onBlur={() => guardarCabecera()} />
               </Campo>
-              {usaLitis && (
+              {!conPlanes && usaLitis && (
                 <Campo id="porcentajeLitis" etiqueta="% cuota litis">
                   <input id="porcentajeLitis" type="number" min="0" max="100" step="0.5" className="input" value={form.porcentajeLitis} onChange={cambiar('porcentajeLitis')} onBlur={() => guardarCabecera()} />
                 </Campo>
               )}
             </fieldset>
 
-            {usaCuotas && (
-              <div className="rounded-lg border border-secondary-200 p-4">
-                <div className="flex flex-wrap items-end justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-secondary-800">Cuotas</h3>
-                  {!final && (
-                    <div className="flex items-end gap-2">
-                      <label htmlFor="nCuotas" className="text-xs text-secondary-600">Repartir en</label>
-                      <input id="nCuotas" type="number" min="1" max="24" className="input w-20 py-1" value={nCuotas} onChange={(e) => setNCuotas(e.target.value)} />
-                      <button type="button" className="btn-secondary min-h-0 py-1" onClick={() => setCuotas(repartirCuotas(total, nCuotas, moneda))}>Repartir</button>
-                    </div>
-                  )}
-                </div>
-                <ul className="mt-3 space-y-2">
-                  {cuotas.map((q, i) => (
-                    <li key={i} className="grid grid-cols-12 gap-2">
-                      <input aria-label={`Descripción cuota ${i + 1}`} className="input col-span-5 py-1.5" disabled={final} value={q.descripcion} placeholder={`Cuota ${i + 1}`}
-                        onChange={(e) => setCuotas((l) => l.map((x, j) => (j === i ? { ...x, descripcion: e.target.value } : x)))} />
-                      <input aria-label={`Monto cuota ${i + 1}`} type="number" min="0" className="input col-span-3 py-1.5 text-right" disabled={final} value={q.monto}
-                        onChange={(e) => setCuotas((l) => l.map((x, j) => (j === i ? { ...x, monto: e.target.value } : x)))} />
-                      <input aria-label={`Fecha cuota ${i + 1}`} type="date" className="input col-span-3 px-2 py-1.5" disabled={final} value={q.fechaEstimada}
-                        onChange={(e) => setCuotas((l) => l.map((x, j) => (j === i ? { ...x, fechaEstimada: e.target.value } : x)))} />
-                      {!final && <button type="button" aria-label={`Quitar cuota ${i + 1}`} className="col-span-1 text-secondary-400 hover:text-error-600" onClick={() => setCuotas((l) => l.filter((_, j) => j !== i))}>✕</button>}
-                    </li>
-                  ))}
-                </ul>
-                {diferenciaCuotas !== 0 && <p className="mt-2 text-sm text-warning-700">Las cuotas suman {m(sumaCuotas(cuotas))}, {diferenciaCuotas > 0 ? 'más' : 'menos'} que el total ({m(total)}).</p>}
-                {!final && (
-                  <div className="mt-3 flex gap-2">
-                    <button type="button" className="btn-ghost" onClick={() => setCuotas((l) => [...l, { descripcion: '', monto: 0, fechaEstimada: '' }])}>+ Cuota</button>
-                    <button type="button" className="btn-primary" onClick={guardarCuotas} disabled={ocupado}>Guardar cuotas</button>
-                  </div>
-                )}
-              </div>
+            {!conPlanes && usaCuotas && (
+              <CuotasCotizacion cuotas={cuotas} setCuotas={setCuotas} total={total} moneda={moneda} soloLectura={final}>
+                <button type="button" className="btn-primary" onClick={guardarCuotas} disabled={ocupado}>Guardar cuotas</button>
+              </CuotasCotizacion>
             )}
 
             <fieldset disabled={final} className="grid gap-4">
@@ -314,8 +306,11 @@ export default function EditorCotizacion() {
           <section className="card p-4 text-sm">
             <h2 className="font-semibold text-secondary-900">Resumen</h2>
             <dl className="mt-2 space-y-1">
-              <div className="flex justify-between"><dt className="text-secondary-500">Total</dt><dd className="font-semibold">{m(total)}</dd></div>
-              <div className="flex justify-between"><dt className="text-secondary-500">Forma de pago</dt><dd>{FORMAS_PAGO[form.formaPago]}</dd></div>
+              {!conPlanes && <div className="flex justify-between"><dt className="text-secondary-500">Total</dt><dd className="font-semibold">{m(total)}</dd></div>}
+              {!conPlanes && <div className="flex justify-between"><dt className="text-secondary-500">Forma de pago</dt><dd>{FORMAS_PAGO[form.formaPago]}</dd></div>}
+              {c.planes.map((p) => (
+                <div key={p.id} className="flex justify-between gap-3"><dt className="text-secondary-500">Plan {p.nombre}{p.elegido ? ' (elegido)' : ''}</dt><dd className="text-right font-semibold">{precioHonorarios(p, formatearMonto, c.moneda)}</dd></div>
+              ))}
               <div className="flex justify-between"><dt className="text-secondary-500">Abogado</dt><dd>{c.abogadoNombre}</dd></div>
               <div className="flex justify-between"><dt className="text-secondary-500">Área</dt><dd>{c.areaNombre || '-'}</dd></div>
             </dl>

@@ -47,6 +47,59 @@ export const calcularTotales = (items, descuento, moneda) => {
   return { subtotal, total };
 };
 
+// Precio de una cotización o de un plan: "$650.000", "20% de lo que se obtenga" o la suma de ambos
+export const precioHonorarios = (c, formatear, moneda = c.moneda) => {
+  const litis = ['cuota_litis', 'mixto'].includes(c.formaPago) && Number(c.porcentajeLitis) > 0
+    ? `${Number(c.porcentajeLitis).toLocaleString('es-CL')}% de lo que se obtenga` : null;
+  if (litis && !(Number(c.total) > 0)) return litis;
+  return `${formatear(c.total, moneda)}${litis ? ` + ${litis}` : ''}`;
+};
+
+// ---------- Planes ----------
+
+export const MAX_PLANES = 3;
+
+// El plan que se muestra primero: el elegido, el recomendado o el primero
+export const planPrincipal = (planes = []) => planes.find((p) => p.elegido) || planes.find((p) => p.recomendado) || planes[0] || null;
+
+// La cotización vista como si solo tuviera ese plan
+export const conPlan = (c, plan) => (plan ? {
+  ...c, formaPago: plan.formaPago, porcentajeLitis: plan.porcentajeLitis, subtotal: plan.subtotal, descuento: plan.descuento,
+  retencion: plan.retencion, total: plan.total, items: plan.items, cuotas: plan.cuotas, abono: plan.abono,
+} : c);
+
+// Para los listados: "Plan Negociación", "3 planes" o null si tiene un solo precio
+export const textoPlanes = (c) => (c.planElegido ? `Plan ${c.planElegido}` : c.numeroPlanes ? `${c.numeroPlanes} planes` : null);
+
+export const cuotasAFormulario = (cuotas) => cuotas.map((q) => ({ descripcion: q.descripcion || '', monto: q.monto, fechaEstimada: q.fechaEstimada || '' }));
+
+export const planVacio = (nombre, descripcion = '') => ({
+  nombre, descripcion, recomendado: false, formaPago: 'contado', porcentajeLitis: '', descuento: 0, items: [], cuotas: [],
+});
+
+export const planAFormulario = (p) => ({
+  nombre: p.nombre, descripcion: p.descripcion || '', recomendado: Boolean(p.recomendado), formaPago: p.formaPago,
+  porcentajeLitis: p.porcentajeLitis ?? '', descuento: p.descuento, items: p.items.map((i) => ({ ...i })), cuotas: cuotasAFormulario(p.cuotas),
+});
+
+export const planParaGuardar = (p) => ({
+  ...p,
+  porcentajeLitis: p.porcentajeLitis === '' ? null : Number(p.porcentajeLitis),
+  descuento: Number(p.descuento) || 0,
+  items: p.items.map((i) => ({
+    servicioId: i.servicioId ?? null, descripcion: i.descripcion, detalle: i.detalle || null, cantidad: Number(i.cantidad), precioUnitario: Number(i.precioUnitario) || 0,
+  })),
+  cuotas: ['cuotas', 'mixto'].includes(p.formaPago)
+    ? p.cuotas.map((q) => ({ descripcion: q.descripcion, monto: Number(q.monto), fechaEstimada: q.fechaEstimada || null })) : [],
+});
+
+// Al pasar de un precio a planes, lo ya cotizado queda en el último y como recomendado: el total no cambia
+export const planesIniciales = (c) => [
+  planVacio('Asesoría', 'Si quieres orientación y hacer los trámites por tu cuenta.'),
+  planVacio('Negociación', 'Si prefieres buscar un acuerdo sin ir a juicio.'),
+  { ...planAFormulario({ ...c, nombre: 'Juicio completo', descripcion: 'Si quieres que te representemos hasta el final.' }), recomendado: true },
+];
+
 export const sumaCuotas = (cuotas) => cuotas.reduce((s, q) => s + (Number(q.monto) || 0), 0);
 
 // Texto del precio de un servicio del catálogo: "Desde $650.000", "20% de lo obtenido", "$80.000 por hora"
