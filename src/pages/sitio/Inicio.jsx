@@ -13,6 +13,9 @@ const PASOS = [
   { t: 'Recibe tu cotización', d: 'Con honorarios claros, forma de pago y lo que incluye. La apruebas en línea con un clic.' },
 ];
 
+// Las primeras según el orden del panel; el resto queda en /areas
+const AREAS_DESTACADAS = 6;
+
 function Lamina({ sobre, titulo, texto, enlace, boton, principal = false }) {
   const Titulo = principal ? 'h1' : 'h2';
   return (
@@ -63,9 +66,12 @@ export default function Inicio() {
       <InvitacionDiagnostico className="contenedor pt-16" />
 
       <section className="contenedor py-16">
-        <h2 className="font-heading text-3xl font-semibold text-primary-900">Áreas de práctica</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {areas.map((a) => <TarjetaArea key={a.id} area={a} titulo="h3" />)}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 className="font-heading text-3xl font-semibold text-primary-900">Áreas de práctica</h2>
+          {areas.length > AREAS_DESTACADAS && <Link to="/areas" className="py-2 text-sm font-medium text-acento-700 hover:underline">Ver todas las áreas ({areas.length}) →</Link>}
+        </div>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {areas.slice(0, AREAS_DESTACADAS).map((a) => <TarjetaArea key={a.id} area={a} titulo="h3" compacta />)}
         </div>
       </section>
 
