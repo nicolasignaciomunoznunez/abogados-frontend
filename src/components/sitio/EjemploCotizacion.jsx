@@ -7,7 +7,7 @@ const PASOS = [
 ];
 
 const PLANES = [
-  { nombre: 'Asesoría', precio: '$60.000', texto: 'Orientación para hacer los trámites por tu cuenta.', incluye: ['Revisión de finiquito'] },
+  { nombre: 'Asesoría', precio: '$54.000', texto: 'Orientación para hacer los trámites por tu cuenta.', incluye: ['Revisión de finiquito'] },
   { nombre: 'Negociación', precio: '$250.000', texto: 'Buscamos un acuerdo sin ir a juicio.', incluye: ['Revisión de finiquito', 'Negociación con el empleador'], recomendado: true },
   { nombre: 'Juicio completo', precio: '$450.000 + 15%', texto: 'Te representamos hasta la sentencia. El 15% es de lo que se obtenga.', incluye: ['Demanda y audiencias', 'Sentencia de primera instancia'] },
 ];

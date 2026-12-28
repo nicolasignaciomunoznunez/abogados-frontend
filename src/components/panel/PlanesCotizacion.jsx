@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { clsx } from 'clsx';
 import {
-  FORMAS_PAGO, MAX_PLANES, calcularTotales, cuotasAFormulario, planAFormulario, planParaGuardar, planVacio, precioHonorarios,
+  FORMAS_PAGO, MAX_PLANES, calcularTotales, cuotasAFormulario, incluyeParaCotizar, planAFormulario, planParaGuardar, planVacio, precioHonorarios, precioVigente,
 } from '../../domain/cotizaciones';
 import { formatearMonto } from '../../utils/formato';
 import Campo from '../ui/Campo';
@@ -40,8 +40,8 @@ export default function PlanesCotizacion({ cotizacion, moneda, soloLectura, ocup
       cantidad: 1,
       ...(servicio ? {
         descripcion: servicio.nombre,
-        detalle: servicio.incluye || '',
-        precioUnitario: servicio.moneda === moneda ? servicio.precioBase ?? 0 : 0,
+        detalle: incluyeParaCotizar(servicio),
+        precioUnitario: servicio.moneda === moneda ? precioVigente(servicio) ?? 0 : 0,
       } : {}),
       ...item,
     }]);

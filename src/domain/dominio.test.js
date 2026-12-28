@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularTotales, precioServicio, redondear, repartirCuotas, sumaCuotas } from './cotizaciones';
+import { calcularTotales, incluyeParaCotizar, precioNormal, precioServicio, redondear, repartirCuotas, sumaCuotas } from './cotizaciones';
 import { validarPasoConsulta } from './consultas';
 import { normalizarRut, formatearRut } from './rut';
 import { duracion, formatearFecha, formatearMonto } from '../utils/formato';
@@ -28,6 +28,14 @@ describe('cotizaciones', () => {
     expect(precioServicio({ tipoHonorario: 'por_hora', precioBase: 3, moneda: 'UF' }, formatearMonto)).toBe('UF 3,00 por hora');
     expect(precioServicio({ tipoHonorario: 'cuota_litis', porcentajeLitis: 20 }, formatearMonto)).toBe('20% de lo obtenido');
     expect(precioServicio({ tipoHonorario: 'fijo', precioBase: null }, formatearMonto)).toBe('A cotizar');
+  });
+
+  it('con descuento muestra el precio rebajado y guarda el normal', () => {
+    const s = { tipoHonorario: 'fijo', precioBase: 450000, precioOferta: 405000, descuento: 10, moneda: 'CLP', precioDesde: true, incluye: 'Demanda' };
+    expect(precioServicio(s, formatearMonto)).toBe('Desde $405.000');
+    expect(precioNormal(s, formatearMonto)).toBe('Desde $450.000');
+    expect(incluyeParaCotizar(s)).toBe('Demanda\nCon 10% de descuento sobre los honorarios.');
+    expect(precioNormal({ ...s, precioOferta: null }, formatearMonto)).toBeNull();
   });
 });
 

@@ -102,11 +102,23 @@ export const planesIniciales = (c) => [
 
 export const sumaCuotas = (cuotas) => cuotas.reduce((s, q) => s + (Number(q.monto) || 0), 0);
 
+// Lo que se cobra hoy: el backend manda precioOferta (con el descuento aplicado) o null
+export const precioVigente = (s) => s.precioOferta ?? s.precioBase;
+export const tieneOferta = (s) => s.precioOferta !== null && s.precioOferta !== undefined;
+
+// Precio sin el descuento, para mostrarlo tachado; null si no hay descuento
+export const precioNormal = (s, formatear) => (tieneOferta(s) ? precioServicio({ ...s, precioOferta: null }, formatear) : null);
+
+// "Incluye" que se copia a la cotización: deja escrito el descuento
+export const incluyeParaCotizar = (s) => [s.incluye, tieneOferta(s) && `Con ${s.descuento}% de descuento sobre los honorarios.`].filter(Boolean).join('\n');
+
+export const CONDICION_DESCUENTO = 'Descuento sobre los honorarios, no incluye gastos externos. Vale para las cotizaciones pedidas mientras esté publicado en esta página.';
+
 // Texto del precio de un servicio del catálogo: "Desde $650.000", "20% de lo obtenido", "$80.000 por hora"
 export const precioServicio = (s, formatear) => {
   if (s.tipoHonorario === 'cuota_litis') return s.porcentajeLitis ? `${s.porcentajeLitis}% de lo obtenido` : 'Cuota litis';
   if (s.precioBase === null || s.precioBase === undefined) return 'A cotizar';
-  const monto = formatear(s.precioBase, s.moneda);
+  const monto = formatear(precioVigente(s), s.moneda);
   if (s.tipoHonorario === 'por_hora') return `${monto} por hora`;
   if (s.tipoHonorario === 'mixto') return `${s.precioDesde ? 'Desde ' : ''}${monto} + ${s.porcentajeLitis ?? '?'}%`;
   return `${s.precioDesde ? 'Desde ' : ''}${monto}`;
