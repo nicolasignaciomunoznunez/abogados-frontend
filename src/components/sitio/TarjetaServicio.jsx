@@ -9,7 +9,7 @@ export default function TarjetaServicio({ servicio }) {
       {servicio.descripcion && <p className="mt-1 text-sm text-secondary-600">{servicio.descripcion}</p>}
       <p className="mt-3 text-xl font-semibold text-secondary-900">{precioServicio(servicio, formatearMonto)}</p>
       <p className="text-xs text-secondary-500">
-        {TIPOS_HONORARIO[servicio.tipoHonorario]}{servicio.duracionEstimada ? ` · ${servicio.duracionEstimada}` : ''}
+        {TIPOS_HONORARIO[servicio.tipoHonorario]}{servicio.duracionEstimada ? ` · Tiempo estimado: ${servicio.duracionEstimada}` : ''}
       </p>
       {servicio.incluye && (
         <p className="mt-3 text-sm text-secondary-600"><span className="font-medium text-secondary-800">Incluye: </span>{servicio.incluye}</p>

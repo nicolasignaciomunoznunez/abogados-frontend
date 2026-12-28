@@ -36,7 +36,7 @@ export default function DetalleArea() {
       {cargando ? <Cargando /> : error ? <ErrorCarga mensaje={error} onReintentar={recargar} /> : (
         <>
           <h2 className="mt-10 font-heading text-2xl font-semibold text-primary-900">Servicios</h2>
-          <p className="text-sm text-secondary-500">Precios de referencia. La cotización final depende de tu caso.</p>
+          <p className="text-sm text-secondary-500">Precios de referencia. La cotización final depende de tu caso. Los tiempos son estimados: dependen del tribunal o servicio público y de cada caso.</p>
           {datos.servicios.length ? (
             <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {datos.servicios.map((s) => <TarjetaServicio key={s.id} servicio={s} />)}
