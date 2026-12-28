@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { useEstudioStore } from '../../stores/estudioStore';
 import { useAuthStore, esEstudio } from '../../stores/authStore';
-import BarraMovil from './BarraMovil';
 import BotonWhatsapp from './BotonWhatsapp';
 
 export function Logo({ nombre, claro = false }) {
@@ -28,9 +27,6 @@ const ENLACES = [
 // Estas páginas traen su propio botón de WhatsApp (con el código del caso cuando existe)
 const CON_BOTON_PROPIO = /^\/(cotizar|seguimiento|cotizacion|diagnostico)(\/|$)/;
 
-// Páginas informativas: en el celular llevan la barra fija "Cotizar" + WhatsApp
-const CON_BARRA = /^\/((areas|equipo|calculadoras|dudas)(\/|$)|$)/;
-
 export default function LayoutSitio() {
   const { estudio, areas, cargar } = useEstudioStore();
   const usuario = useAuthStore((s) => s.usuario);
@@ -40,14 +36,12 @@ export default function LayoutSitio() {
   useEffect(() => { cargar(); }, [cargar]);
   useEffect(() => { setMenu(false); window.scrollTo(0, 0); }, [pathname]);
 
-  const conBarra = CON_BARRA.test(pathname);
-
   // "Agendar" aparece solo si algún abogado recibe reservas
   const enlaces = estudio.agendaDisponible ? [...ENLACES, { a: '/agendar', texto: 'Agendar reunión' }] : ENLACES;
   const cuenta = usuario ? (esEstudio(usuario) ? '/panel' : '/mi-cuenta') : '/ingresar';
 
   return (
-    <div className={clsx('flex min-h-screen flex-col bg-white', conBarra && 'pb-16 lg:pb-0')}>
+    <div className="flex min-h-screen flex-col bg-white">
       <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-primary">Saltar al contenido</a>
       <header className="sticky top-0 z-40 border-b border-secondary-200 bg-white/95 backdrop-blur">
         <div className="contenedor flex h-16 items-center justify-between gap-4">
@@ -114,8 +108,7 @@ export default function LayoutSitio() {
         </div>
       </footer>
 
-      {!CON_BOTON_PROPIO.test(pathname) && <BotonWhatsapp flotante soloIcono={pathname === '/'} className={conBarra && 'max-lg:hidden'} />}
-      {conBarra && <BarraMovil />}
+      {!CON_BOTON_PROPIO.test(pathname) && <BotonWhatsapp flotante />}
     </div>
   );
 }

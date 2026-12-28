@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { publico } from '../../services/estudio';
 import { mensajeError } from '../../services/api';
@@ -7,7 +7,6 @@ import Spinner from '../ui/Spinner';
 // "¿Tienes una duda?": la API devuelve las 3 FAQ que mejor calzan.
 // Cada una con "¿Te sirvió?" y "Cotizar este servicio".
 export default function BuscadorDudas({ area, oscuro = false }) {
-  const campo = useRef(null);
   const [q, setQ] = useState('');
   const [estado, setEstado] = useState({ cargando: false, resultados: null, busquedaId: null, error: null, buscado: '' });
   const [votos, setVotos] = useState({});
@@ -16,10 +15,7 @@ export default function BuscadorDudas({ area, oscuro = false }) {
   const buscar = async (e) => {
     e.preventDefault();
     const texto = q.trim();
-    if (texto.length < 3) {
-      campo.current?.focus();
-      return;
-    }
+    if (texto.length < 3) return;
     setEstado((s) => ({ ...s, cargando: true, error: null }));
     try {
       const r = await publico.buscarFaq(texto, area);
@@ -45,24 +41,23 @@ export default function BuscadorDudas({ area, oscuro = false }) {
 
   return (
     <div>
-      <form onSubmit={buscar} role="search" className="flex gap-2">
+      <form onSubmit={buscar} role="search" className="flex flex-col gap-2 sm:flex-row">
         <label htmlFor="buscar-duda" className="sr-only">Escribe tu duda</label>
         <input
           id="buscar-duda"
-          ref={campo}
-          className="input min-w-0 flex-1 py-3 text-base"
-          placeholder="Ej: pensión de alimentos"
+          className="input flex-1 py-3 text-base"
+          placeholder="Ej: ¿cuánto demora un divorcio?, me despidieron sin aviso..."
           value={q}
           onChange={(e) => setQ(e.target.value)}
           maxLength={200}
         />
-        <button type="submit" className="btn-acento px-5 sm:px-6" disabled={estado.cargando}>
+        <button type="submit" className="btn-acento px-6" disabled={estado.cargando || q.trim().length < 3}>
           {estado.cargando ? <Spinner className="h-4 w-4" /> : 'Buscar'}
         </button>
       </form>
 
       <div aria-live="polite">
-        {estado.error && <p className={oscuro ? 'mt-3 text-sm text-error-200' : 'mt-3 text-sm text-error-600'}>{estado.error}</p>}
+        {estado.error && <p className="mt-3 text-sm text-error-600">{estado.error}</p>}
         {estado.resultados && estado.resultados.length === 0 && (
           <div className={oscuro ? 'mt-4 rounded-xl bg-white/10 p-4 text-primary-100' : 'mt-4 card p-4 text-secondary-700'}>
             <p>No encontramos una respuesta para "{estado.buscado}". Cuéntanos tu caso y un abogado te responde.</p>

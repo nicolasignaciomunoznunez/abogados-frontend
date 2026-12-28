@@ -11,7 +11,7 @@ export default function AvisoServidorLento() {
   }, []);
   if (!lentas) return null;
   return (
-    <div role="status" className="fixed bottom-20 left-1/2 z-[70] lg:bottom-4 -translate-x-1/2 flex items-center gap-2 rounded-full bg-primary-900 px-4 py-2 text-sm text-white shadow-lg">
+    <div role="status" className="fixed bottom-4 left-1/2 z-[70] -translate-x-1/2 flex items-center gap-2 rounded-full bg-primary-900 px-4 py-2 text-sm text-white shadow-lg">
       <Spinner /> Conectando con el servidor, puede tardar unos segundos...
     </div>
   );

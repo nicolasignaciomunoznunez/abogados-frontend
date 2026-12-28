@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import LayoutSitio from '../../components/sitio/LayoutSitio';
+import { MemoryRouter } from 'react-router-dom';
 import { useEstudioStore } from '../../stores/estudioStore';
 import Inicio from './Inicio';
 
@@ -11,26 +10,10 @@ const conAreas = (slugs) => useEstudioStore.setState({
   areas: slugs.map((slug, id) => ({ id, slug, nombre: `Área ${slug}` })),
   cargado: true,
 });
-const abrir = (ruta = '/') => render(
-  <MemoryRouter initialEntries={[ruta]}>
-    <Routes><Route element={<LayoutSitio />}><Route index element={<Inicio />} /><Route path="cotizar" element={<p>formulario</p>} /></Route></Routes>
-  </MemoryRouter>,
-);
+const abrir = () => render(<MemoryRouter><Inicio /></MemoryRouter>);
 
 describe('Inicio', () => {
-  beforeEach(() => { window.scrollTo = () => {}; conAreas(SLUGS); });
-
-  it('cada problema abre el formulario con su área', () => {
-    abrir();
-    expect(screen.getByRole('link', { name: /Me despidieron/ })).toHaveAttribute('href', '/cotizar?area=laboral');
-    expect(screen.getByRole('link', { name: /Quiero divorciarme/ })).toHaveAttribute('href', '/cotizar?area=familia');
-  });
-
-  it('quita los problemas de un área desactivada', () => {
-    conAreas(SLUGS.filter((s) => s !== 'laboral'));
-    abrir();
-    expect(screen.queryByRole('link', { name: /Me despidieron/ })).not.toBeInTheDocument();
-  });
+  beforeEach(() => { conAreas(SLUGS); });
 
   it('muestra 6 áreas y enlaza al resto', () => {
     abrir();
@@ -38,11 +21,9 @@ describe('Inicio', () => {
     expect(screen.getByRole('link', { name: /Ver todas las áreas \(8\)/ })).toHaveAttribute('href', '/areas');
   });
 
-  it('la barra de contacto no aparece en el formulario', () => {
-    const { unmount } = abrir();
-    expect(screen.getByRole('navigation', { name: 'Contacto rápido' })).toBeInTheDocument();
-    unmount();
-    abrir('/cotizar');
-    expect(screen.queryByRole('navigation', { name: 'Contacto rápido' })).not.toBeInTheDocument();
+  it('sin más áreas que las destacadas, no ofrece ver el resto', () => {
+    conAreas(SLUGS.slice(0, 6));
+    abrir();
+    expect(screen.queryByRole('link', { name: /Ver todas las áreas/ })).not.toBeInTheDocument();
   });
 });

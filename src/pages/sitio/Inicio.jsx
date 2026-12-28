@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import BuscadorDudas from '../../components/sitio/BuscadorDudas';
+import Carrusel from '../../components/sitio/Carrusel';
 import InvitacionDiagnostico from '../../components/sitio/InvitacionDiagnostico';
-import ProblemasFrecuentes from '../../components/sitio/ProblemasFrecuentes';
 import TarjetaArea from '../../components/sitio/TarjetaArea';
 import TarjetasCalculadoras from '../../components/calculadoras/TarjetasCalculadoras';
 import { fotoAncha } from '../../domain/imagenes';
@@ -16,31 +16,54 @@ const PASOS = [
 // Las primeras según el orden del panel; el resto queda en /areas
 const AREAS_DESTACADAS = 6;
 
+function Lamina({ sobre, titulo, texto, enlace, boton, principal = false }) {
+  const Titulo = principal ? 'h1' : 'h2';
+  return (
+    <div className="max-w-2xl">
+      <p className="text-sm font-semibold uppercase tracking-wider text-acento-300">{sobre}</p>
+      <Titulo className="mt-3 font-heading text-4xl font-semibold leading-tight sm:text-5xl">{titulo}</Titulo>
+      <p className="mt-4 text-lg text-primary-100">{texto}</p>
+      <Link to={enlace} className="btn-acento mt-6 px-8">{boton}</Link>
+    </div>
+  );
+}
+
 export default function Inicio() {
   const { estudio, areas } = useEstudioStore();
+  // Una lámina de un área se quita si esa área se desactivó en el panel
+  const laminas = [
+    {
+      id: 'estudio', foto: 'estudio',
+      contenido: <Lamina principal sobre={estudio.nombre} titulo={`Asesoría legal clara, con respuesta en menos de ${estudio.horasRespuesta} horas`} texto="Resuelve tus dudas al tiro o pide una cotización de honorarios sin compromiso." enlace="/cotizar" boton="Cotiza tu caso" />,
+    },
+    {
+      id: 'laboral', foto: 'laboral', area: 'laboral',
+      contenido: <Lamina sobre="Derecho laboral" titulo="¿Te despidieron? Calcula tu finiquito gratis" texto="Años de servicio, mes de aviso y vacaciones pendientes, con los valores vigentes en Chile." enlace="/calculadoras/finiquito" boton="Calcular mi finiquito" />,
+    },
+    {
+      id: 'familia', foto: 'familia', area: 'familia',
+      contenido: <Lamina sobre="Derecho de familia" titulo="Te acompañamos en los temas que más importan" texto="Divorcios, pensión de alimentos, cuidado personal y visitas." enlace="/areas/familia" boton="Ver servicios de familia" />,
+    },
+    {
+      id: 'inmobiliario', foto: 'inmobiliario', area: 'inmobiliario',
+      contenido: <Lamina sobre="Derecho inmobiliario" titulo="Compra, vende o arrienda con respaldo legal" texto="Compraventas, estudio de títulos, arriendos y regularización de propiedades." enlace="/areas/inmobiliario" boton="Ver servicios inmobiliarios" />,
+    },
+  ].filter((l) => !l.area || !areas.length || areas.some((a) => a.slug === l.area));
 
   return (
     <>
-      {/* La foto cubre la portada; en el computador las tarjetas de problemas sobresalen por abajo */}
-      <section className="relative bg-primary-900 text-white lg:mb-28">
-        <img {...fotoAncha('estudio')} alt="" width="1600" height="900" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-primary-950/75 lg:bg-transparent lg:bg-gradient-to-r lg:from-primary-950/95 lg:via-primary-950/75 lg:to-primary-950/20" />
-        <div className="contenedor relative pb-10 pt-10 sm:pt-16 lg:flow-root lg:pb-0 lg:pt-20">
-          <div className="max-w-2xl">
-            <h1 className="font-heading text-[2rem] font-semibold leading-tight sm:text-5xl">Cuéntanos qué te pasó y te decimos cómo seguir</h1>
-            <p className="mt-3 text-primary-100 sm:mt-4 sm:text-lg">Un abogado te responde en menos de {estudio.horasRespuesta} horas hábiles, con honorarios claros y sin compromiso.</p>
-            <p className="mb-2 mt-6 text-sm font-semibold">¿Tienes una duda? Búscala aquí</p>
+      <Carrusel laminas={laminas} etiqueta="Destacados del estudio" />
+
+      <section className="bg-primary-900 text-white">
+        <div className="contenedor py-12">
+          <div className="max-w-3xl">
+            <h2 className="mb-3 font-heading text-2xl">¿Tienes una duda?</h2>
             <BuscadorDudas oscuro />
           </div>
-          <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 lg:mt-14">
-            <h2 className="font-heading text-xl font-semibold sm:text-2xl">¿Cuál es tu problema?</h2>
-            <Link to="/cotizar" className="py-2 text-sm font-medium text-white underline underline-offset-4 hover:text-acento-300">Es otro problema</Link>
-          </div>
-          <div className="mt-3 lg:-mb-20"><ProblemasFrecuentes /></div>
         </div>
       </section>
 
-      <InvitacionDiagnostico className="contenedor pt-12" />
+      <InvitacionDiagnostico className="contenedor pt-16" />
 
       <section className="contenedor py-16">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
