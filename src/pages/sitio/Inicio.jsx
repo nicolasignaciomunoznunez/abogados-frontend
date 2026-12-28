@@ -16,13 +16,12 @@ const PASOS = [
 // Las primeras según el orden del panel; el resto queda en /areas
 const AREAS_DESTACADAS = 6;
 
-function Lamina({ sobre, titulo, texto, enlace, boton, principal = false }) {
+function Lamina({ titulo, texto, enlace, boton, principal = false }) {
   const Titulo = principal ? 'h1' : 'h2';
   return (
-    <div className="max-w-2xl">
-      <p className="text-sm font-semibold uppercase tracking-wider text-acento-300">{sobre}</p>
-      <Titulo className="mt-3 font-heading text-4xl font-semibold leading-tight sm:text-5xl">{titulo}</Titulo>
-      <p className="mt-4 text-lg text-primary-100">{texto}</p>
+    <div className="max-w-xl">
+      <Titulo className="text-balance font-heading text-[2.125rem] font-semibold leading-[1.1] sm:text-5xl lg:text-[3.25rem]">{titulo}</Titulo>
+      <p className="mt-4 max-w-md text-pretty text-lg text-primary-100">{texto}</p>
       <Link to={enlace} className="btn-acento mt-6 px-8">{boton}</Link>
     </div>
   );
@@ -33,20 +32,20 @@ export default function Inicio() {
   // Una lámina de un área se quita si esa área se desactivó en el panel
   const laminas = [
     {
-      id: 'estudio', foto: 'estudio',
-      contenido: <Lamina principal sobre={estudio.nombre} titulo={`Asesoría legal clara, con respuesta en menos de ${estudio.horasRespuesta} horas`} texto="Resuelve tus dudas al tiro o pide una cotización de honorarios sin compromiso." enlace="/cotizar" boton="Cotiza tu caso" />,
+      id: 'estudio', foto: 'estudio', pestana: 'El estudio', alto: '12%',
+      contenido: <Lamina principal titulo={`Asesoría legal clara, con respuesta en menos de ${estudio.horasRespuesta} horas`} texto="Resuelve tus dudas al tiro o pide una cotización de honorarios sin compromiso." enlace="/cotizar" boton="Cotiza tu caso" />,
     },
     {
-      id: 'laboral', foto: 'laboral', area: 'laboral',
-      contenido: <Lamina sobre="Derecho laboral" titulo="¿Te despidieron? Calcula tu finiquito gratis" texto="Años de servicio, mes de aviso y vacaciones pendientes, con los valores vigentes en Chile." enlace="/calculadoras/finiquito" boton="Calcular mi finiquito" />,
+      id: 'laboral', foto: 'laboral', area: 'laboral', pestana: 'Laboral', zoom: '128%', alto: '25%',
+      contenido: <Lamina titulo="¿Te despidieron? Calcula tu finiquito gratis" texto="Años de servicio, mes de aviso y vacaciones pendientes, con los valores vigentes en Chile." enlace="/calculadoras/finiquito" boton="Calcular mi finiquito" />,
     },
     {
-      id: 'familia', foto: 'familia', area: 'familia',
-      contenido: <Lamina sobre="Derecho de familia" titulo="Te acompañamos en los temas que más importan" texto="Divorcios, pensión de alimentos, cuidado personal y visitas." enlace="/areas/familia" boton="Ver servicios de familia" />,
+      id: 'familia', foto: 'familia', area: 'familia', pestana: 'Familia', zoom: '122%', alto: '65%',
+      contenido: <Lamina titulo="Te acompañamos en los temas que más importan" texto="Divorcios, pensión de alimentos, cuidado personal y visitas." enlace="/areas/familia" boton="Ver servicios de familia" />,
     },
     {
-      id: 'inmobiliario', foto: 'inmobiliario', area: 'inmobiliario',
-      contenido: <Lamina sobre="Derecho inmobiliario" titulo="Compra, vende o arrienda con respaldo legal" texto="Compraventas, estudio de títulos, arriendos y regularización de propiedades." enlace="/areas/inmobiliario" boton="Ver servicios inmobiliarios" />,
+      id: 'inmobiliario', foto: 'inmobiliario', area: 'inmobiliario', pestana: 'Inmobiliario', alto: '35%',
+      contenido: <Lamina titulo="Compra, vende o arrienda con respaldo legal" texto="Compraventas, estudio de títulos, arriendos y regularización de propiedades." enlace="/areas/inmobiliario" boton="Ver servicios inmobiliarios" />,
     },
   ].filter((l) => !l.area || !areas.length || areas.some((a) => a.slug === l.area));
 
@@ -55,7 +54,7 @@ export default function Inicio() {
       <Carrusel laminas={laminas} etiqueta="Destacados del estudio" />
 
       <section className="bg-primary-900 text-white">
-        <div className="contenedor py-12">
+        <div className="contenedor pb-12 pt-4">
           <div className="max-w-3xl">
             <h2 className="mb-3 font-heading text-2xl">¿Tienes una duda?</h2>
             <BuscadorDudas oscuro />

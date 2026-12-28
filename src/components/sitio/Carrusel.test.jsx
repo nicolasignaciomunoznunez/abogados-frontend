@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import Carrusel from './Carrusel';
 import { fotoArea } from '../../domain/imagenes';
 
-const LAMINAS = ['uno', 'dos', 'tres'].map((id) => ({ id, foto: id, contenido: <p>{id}</p> }));
+const LAMINAS = ['uno', 'dos', 'tres'].map((id) => ({ id, foto: id, pestana: `Pestaña ${id}`, contenido: <p>{id}</p> }));
 const visible = () => LAMINAS.map((l) => l.id).filter((id) => !screen.getByText(id).closest('[role="group"]').hasAttribute('inert'));
 const pasar = (s) => act(() => { vi.advanceTimersByTime(s * 1000); });
 
@@ -29,11 +29,11 @@ describe('Carrusel', () => {
     expect(visible()).toEqual(['uno']);
   });
 
-  it('se mueve con las flechas, los puntos y el dedo', () => {
+  it('se mueve con las pestañas y el dedo', () => {
     render(<Carrusel laminas={LAMINAS} etiqueta="Prueba" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Lámina anterior' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pestaña tres' }));
     expect(visible()).toEqual(['tres']);
-    fireEvent.click(screen.getByRole('button', { name: 'Ver lámina 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pestaña uno' }));
     expect(visible()).toEqual(['uno']);
     const carrusel = screen.getByRole('region', { name: 'Prueba' });
     fireEvent.touchStart(carrusel, { touches: [{ clientX: 300, clientY: 100 }] });
