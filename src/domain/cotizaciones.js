@@ -28,6 +28,7 @@ export const EVENTOS = {
   creada: 'Creada', editada: 'Editada', enviada: 'Enviada', reenviada: 'Reenviada', vista: 'Vista por el cliente',
   aprobada: 'Aprobada', rechazada: 'Rechazada', vencida: 'Vencida', anulada: 'Anulada',
   pdf_descargado: 'PDF descargado por el cliente', recordatorio: 'Recordatorio automático',
+  seguimiento: 'Correo de seguimiento', contacto: 'Contacto con el cliente',
 };
 
 export const ESTADOS_ABIERTOS = ['enviada', 'vista'];

@@ -4,11 +4,13 @@ import { clsx } from 'clsx';
 import { Logo } from '../sitio/LayoutSitio';
 import { useAuthStore, esAdmin } from '../../stores/authStore';
 import { useEstudioStore } from '../../stores/estudioStore';
+import { useSeguimientoStore } from '../../stores/seguimientoStore';
 
 const ICONOS = {
   bandeja: 'M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6l1-8z',
   consultas: 'M8 10h8M8 14h5M5 4h14v12H9l-4 4V4z',
   cotizaciones: 'M7 3h7l5 5v13H7V3zM14 3v5h5M10 13h6M10 17h6',
+  seguimiento: 'M6 3h3l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v3a3 3 0 01-3 3A15 15 0 013 6a3 3 0 013-3z',
   casos: 'M4 8h16v11H4V8zM9 8V5h6v3M4 13h16',
   agenda: 'M7 3v4M17 3v4M4 9h16M5 5h14v15H5V5zM9 13h2M13 13h2M9 16.5h2',
   plantillas: 'M4 6h16M4 12h10M4 18h7',
@@ -21,6 +23,7 @@ const MENU = [
   { a: '/panel', texto: 'Bandeja', icono: 'bandeja', fin: true },
   { a: '/panel/consultas', texto: 'Consultas', icono: 'consultas' },
   { a: '/panel/cotizaciones', texto: 'Cotizaciones', icono: 'cotizaciones' },
+  { a: '/panel/seguimiento', texto: 'Llamar hoy', icono: 'seguimiento' },
   { a: '/panel/casos', texto: 'Casos', icono: 'casos' },
   { a: '/panel/agenda', texto: 'Agenda', icono: 'agenda' },
   { a: '/panel/plantillas', texto: 'Plantillas', icono: 'plantillas' },
@@ -29,16 +32,25 @@ const MENU = [
   { a: '/panel/metricas', texto: 'Métricas', icono: 'metricas', admin: true },
 ];
 
+const CADA_MS = 5 * 60 * 1000;
+
 const ROL = { superadmin: 'Superadmin', admin: 'Administración', abogado: 'Abogado' };
 
 export default function LayoutPanel() {
   const { usuario, salir } = useAuthStore();
   const { estudio, cargar } = useEstudioStore();
+  const { lista, cargar: cargarSeguimiento } = useSeguimientoStore();
   const [abierto, setAbierto] = useState(false);
   const { pathname } = useLocation();
   const navegar = useNavigate();
 
   useEffect(() => { cargar(); }, [cargar]);
+  // El número de "Llamar hoy" se mantiene al día mientras el panel está a la vista
+  useEffect(() => {
+    cargarSeguimiento();
+    const id = setInterval(() => { if (!document.hidden) cargarSeguimiento(); }, CADA_MS);
+    return () => clearInterval(id);
+  }, [cargarSeguimiento]);
   useEffect(() => { setAbierto(false); }, [pathname]);
 
   const cerrarSesion = async () => {
@@ -66,6 +78,9 @@ export default function LayoutPanel() {
               <path strokeLinecap="round" strokeLinejoin="round" d={ICONOS[m.icono]} />
             </svg>
             {m.texto}
+            {m.icono === 'seguimiento' && lista?.length > 0 && (
+              <span className="ml-auto rounded-full bg-acento-500 px-2 text-xs font-semibold text-primary-950">{lista.length}</span>
+            )}
           </NavLink>
         ))}
       </nav>

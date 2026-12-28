@@ -12,7 +12,8 @@ export const enlaceWhatsappCliente = ({ telefono, nombre, codigo }, estudio) => 
   const digitos = String(telefono || '').replace(/\D/g, '');
   const numero = /^9\d{8}$/.test(digitos) ? `56${digitos}` : digitos;
   if (!/^[1-9]\d{9,14}$/.test(numero) || (numero.startsWith('56') && !/^569\d{8}$/.test(numero))) return null;
-  return `https://wa.me/${numero}?text=${encodeURIComponent(`Hola ${nombre}, te escribo de ${estudio} por tu consulta ${codigo}.`)}`;
+  const motivo = codigo.startsWith('COT-') ? `la cotización ${codigo} que te enviamos. ¿Te quedó alguna duda?` : `tu consulta ${codigo}.`;
+  return `https://wa.me/${numero}?text=${encodeURIComponent(`Hola ${nombre}, te escribo de ${estudio} por ${motivo}`)}`;
 };
 
 export const enlaceWhatsapp = (numero, codigo) =>
