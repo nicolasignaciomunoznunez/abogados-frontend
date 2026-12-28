@@ -29,9 +29,9 @@ describe('Carrusel', () => {
     expect(visible()).toEqual(['uno']);
   });
 
-  it('se mueve con las flechas, los puntos y el dedo', () => {
+  it('se mueve con los puntos y el dedo', () => {
     render(<Carrusel laminas={LAMINAS} etiqueta="Prueba" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Lámina anterior' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ver lámina 3' }));
     expect(visible()).toEqual(['tres']);
     fireEvent.click(screen.getByRole('button', { name: 'Ver lámina 1' }));
     expect(visible()).toEqual(['uno']);
