@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import BuscadorDudas from '../../components/sitio/BuscadorDudas';
 import EjemploCotizacion from '../../components/sitio/EjemploCotizacion';
-import EquipoInicio from '../../components/sitio/EquipoInicio';
 import InvitacionDiagnostico from '../../components/sitio/InvitacionDiagnostico';
 import Portada from '../../components/sitio/Portada';
 import TarjetaArea from '../../components/sitio/TarjetaArea';
@@ -41,8 +40,6 @@ export default function Inicio() {
       </section>
 
       <EjemploCotizacion />
-
-      <EquipoInicio />
 
       <section className="contenedor py-16 lg:py-20">
         <h2 className="font-heading text-3xl font-semibold text-primary-900">Calculadoras gratis</h2>
