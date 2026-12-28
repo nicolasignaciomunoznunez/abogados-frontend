@@ -24,6 +24,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 - `/seguimiento/:codigo?t=`: estado y conversación sin cuenta, con un cuadro para responder o agregar información.
 - Botón de WhatsApp: flotante en la web y dentro de `/cotizar`, `/seguimiento` y `/cotizacion`, donde el mensaje ya lleva el código del caso. El número se edita en Catálogo y ajustes; vacío, no aparece.
 - `/cotizacion/:codigo?t=`: la cotización del link del correo, con PDF, aprobar (nombre + aceptación) o rechazar (motivo). Una vez aprobada, el primer abono se paga ahí mismo con Webpay (`AbonoCliente`); al volver, `&pago=` indica el resultado.
+  Si trae planes, el cliente los compara y elige uno antes de aprobar (`ElegirPlan`).
 - `/caso/:codigo?t=`: portal del caso (avances, documentos y próximas fechas) por el link del correo. Con cuenta es `/mi-cuenta/casos/:id`; ambos usan `components/PortalCaso.jsx`.
 - `/agendar`: elegir modalidad, abogado (o el primero disponible) y hora, sin cuenta. Con `?consulta=&t=` toma los datos de la consulta. El enlace del menú aparece solo si algún abogado tiene su agenda activa.
 - `/reunion/:codigo?t=`: ver, cambiar de hora o cancelar la reunión desde el correo.
@@ -35,7 +36,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 - Bandeja: abiertas, sin responder primero, con tiempo de espera y semáforo; marca las que tienen un mensaje nuevo del cliente y se actualiza sola cada minuto.
 - Consultas con filtros; detalle con conversación, plantillas en un clic (o `/atajo` + Tab), notas internas, estados, descarte, reasignación (admin) y "Crear cotización".
 - Asistente con IA (solo si la API trae `iaDisponible`): "Sugerir con IA" rellena la respuesta y "Sugerir cotización con IA" propone un borrador. Muestra qué revisar y el texto exacto que recibió la IA; siempre envía el abogado.
-- Cotizaciones por estado; editor con ítems del catálogo, total en vivo, cuotas, forma de pago, vista previa del PDF, enviar, reenviar, copiar link, duplicar, anular e historial. Editar una enviada pide confirmar porque crea una nueva versión.
+- Cotizaciones por estado; editor con ítems del catálogo, total en vivo, cuotas, forma de pago, vista previa del PDF, enviar, reenviar, copiar link, duplicar, anular e historial. "Ofrecer planes para elegir" cambia el precio único por 2 o 3 planes, cada uno con sus ítems y forma de pago (`PlanesCotizacion`). Editar una enviada pide confirmar porque crea una nueva versión.
 - Casos: lista por próxima fecha; detalle para cargar avances, documentos y fechas (visibles o internos, con aviso por correo opcional), estado, tribunal y rol, y el link del cliente (enviar, copiar o cambiar).
 - Agenda: reuniones próximas, pasadas y canceladas (cambiar hora, link o cancelar avisa al cliente) y "Mis horarios" (días y horas, modalidades, link de la sala, bloqueos). Admin puede ver y configurar la de todos. Las horas se muestran siempre en hora de Chile.
 - Plantillas (propias y compartidas). Solo admin: preguntas frecuentes (con búsquedas sin respuesta), catálogo (servicios, áreas y abogados, equipo, ajustes) y métricas.
