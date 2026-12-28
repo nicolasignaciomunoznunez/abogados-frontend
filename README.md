@@ -17,7 +17,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 ## Pantallas
 
 **Web pública** (`src/pages/sitio`)
-- `/` inicio con carrusel de fotos (`components/sitio/Carrusel.jsx`, láminas en `Inicio.jsx`), el buscador "¿Tienes una duda?" (3 mejores FAQ, "¿Te sirvió?" y "Cotizar este servicio"), áreas y cómo funciona.
+- `/` inicio con portada fija, accesos por problema (`domain/problemas.js`), el buscador "¿Tienes una duda?" (3 mejores FAQ, "¿Te sirvió?" y "Cotizar este servicio"), 6 áreas destacadas y cómo funciona.
 - `/areas`, `/areas/:slug` (servicios con precio de referencia y FAQ del área), `/equipo`, `/dudas`.
 - `/cotizar`: formulario en pasos área → servicio → caso → datos, con adjuntos, consentimiento y campo trampa para bots. Acepta `?servicio=`, `?area=` y `?busqueda=` (desde el buscador).
 - `/calculadoras`, `/calculadoras/finiquito`, `/calculadoras/pension-de-alimentos`: cálculo en el navegador (`src/domain/calculadoras.js`, con feriados legales en `fechas.js`) y botón "Cotizar este caso", que llega a `/cotizar` con el resumen escrito. UF, UTM e ingreso mínimo vienen de `GET /publico/indicadores`; `INDICADORES_RESPALDO` se usa si la API no responde.

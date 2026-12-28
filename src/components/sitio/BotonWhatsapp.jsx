@@ -12,7 +12,8 @@ function IconoWhatsapp({ className }) {
 
 // Abre WhatsApp con el mensaje escrito. Sin número en los ajustes no se muestra.
 // flotante: fijo abajo a la derecha (en el celular solo el ícono).
-export default function BotonWhatsapp({ codigo, texto = 'Escríbenos por WhatsApp', flotante = false, className }) {
+// soloIcono: también en el computador, para no tapar las tarjetas del inicio.
+export default function BotonWhatsapp({ codigo, texto = 'Escríbenos por WhatsApp', flotante = false, soloIcono = false, className }) {
   const numero = useEstudioStore((s) => s.estudio.whatsapp);
   if (!numero) return null;
   return (
@@ -20,10 +21,10 @@ export default function BotonWhatsapp({ codigo, texto = 'Escríbenos por WhatsAp
       href={enlaceWhatsapp(numero, codigo)}
       target="_blank"
       rel="noopener noreferrer"
-      className={clsx('btn-whatsapp', flotante && 'fixed bottom-4 right-4 z-30 h-14 w-14 !rounded-full !p-0 shadow-lg sm:bottom-6 sm:right-6 sm:h-12 sm:w-auto sm:!px-5', className)}
+      className={clsx('btn-whatsapp', flotante && 'fixed bottom-4 right-4 z-30 h-14 w-14 !rounded-full !p-0 shadow-lg sm:bottom-6 sm:right-6', flotante && !soloIcono && 'sm:h-12 sm:w-auto sm:!px-5', className)}
     >
-      <IconoWhatsapp className={flotante ? 'h-7 w-7 sm:h-5 sm:w-5' : 'h-5 w-5'} />
-      <span className={clsx(flotante && 'sr-only sm:not-sr-only')}>{texto}</span>
+      <IconoWhatsapp className={clsx(flotante ? 'h-7 w-7' : 'h-5 w-5', flotante && !soloIcono && 'sm:h-5 sm:w-5')} />
+      <span className={clsx(flotante && 'sr-only', flotante && !soloIcono && 'sm:not-sr-only')}>{texto}</span>
       <span className="sr-only">(se abre en otra pestaña)</span>
     </a>
   );
