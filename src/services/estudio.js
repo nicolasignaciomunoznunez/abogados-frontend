@@ -88,6 +88,8 @@ export const cotizaciones = {
   anular: (id, motivo) => d(api.post(`/cotizaciones/${id}/anular`, { motivo })),
   duplicar: (id) => d(api.post(`/cotizaciones/${id}/duplicar`)),
   eventos: (id) => d(api.get(`/cotizaciones/${id}/eventos`)),
+  seguimiento: () => d(api.get('/cotizaciones/seguimiento')),
+  registrarContacto: (id, datos) => d(api.post(`/cotizaciones/${id}/contactos`, datos)),
   pdfUrl: (id) => `/cotizaciones/${id}/pdf`,
 };
 
