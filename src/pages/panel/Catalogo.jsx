@@ -328,6 +328,7 @@ const ETIQUETAS_AJUSTE = {
   'contacto.whatsapp': 'WhatsApp del estudio (botón de la web)',
   'consultas.horasRespuesta': 'Horas para responder (promesa del acuse)',
   'cotizaciones.validezDias': 'Validez por defecto de una cotización (días)',
+  'cotizaciones.diasSeguimiento': 'Días sin respuesta para hacer seguimiento a una cotización',
   'cotizaciones.condiciones': 'Condiciones generales (se copian a cada cotización)',
   'cotizaciones.retencionPorcentaje': 'Retención informativa (%)',
   'pagos.valorUf': 'Valor de la UF de hoy (en pesos)',

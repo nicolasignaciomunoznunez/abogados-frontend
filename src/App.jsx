@@ -35,6 +35,7 @@ const Bandeja = lazy(() => import('./pages/panel/Bandeja'));
 const ListaConsultas = lazy(() => import('./pages/panel/ListaConsultas'));
 const DetalleConsulta = lazy(() => import('./pages/panel/DetalleConsulta'));
 const ListaCotizaciones = lazy(() => import('./pages/panel/ListaCotizaciones'));
+const LlamarHoy = lazy(() => import('./pages/panel/LlamarHoy'));
 const EditorCotizacion = lazy(() => import('./pages/panel/EditorCotizacion'));
 const ListaCasos = lazy(() => import('./pages/panel/ListaCasos'));
 const DetalleCaso = lazy(() => import('./pages/panel/DetalleCaso'));
@@ -82,6 +83,7 @@ export default function App() {
           <Route path="consultas/:id" element={<DetalleConsulta />} />
           <Route path="cotizaciones" element={<ListaCotizaciones />} />
           <Route path="cotizaciones/:id" element={<EditorCotizacion />} />
+          <Route path="seguimiento" element={<LlamarHoy />} />
           <Route path="casos" element={<ListaCasos />} />
           <Route path="casos/:id" element={<DetalleCaso />} />
           <Route path="agenda" element={<Agenda />} />
