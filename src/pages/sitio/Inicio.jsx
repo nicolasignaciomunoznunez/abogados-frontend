@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import BuscadorDudas from '../../components/sitio/BuscadorDudas';
 import Carrusel from '../../components/sitio/Carrusel';
+import InvitacionDiagnostico from '../../components/sitio/InvitacionDiagnostico';
 import TarjetaArea from '../../components/sitio/TarjetaArea';
 import TarjetasCalculadoras from '../../components/calculadoras/TarjetasCalculadoras';
 import { fotoAncha } from '../../domain/imagenes';
@@ -58,6 +59,8 @@ export default function Inicio() {
           </div>
         </div>
       </section>
+
+      <InvitacionDiagnostico className="contenedor pt-16" />
 
       <section className="contenedor py-16">
         <h2 className="font-heading text-3xl font-semibold text-primary-900">Áreas de práctica</h2>

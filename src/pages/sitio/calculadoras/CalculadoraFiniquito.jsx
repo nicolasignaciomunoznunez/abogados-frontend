@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
 import Campo from '../../../components/ui/Campo';
 import CampoMonto from '../../../components/calculadoras/CampoMonto';
+import InvitacionDiagnostico from '../../../components/sitio/InvitacionDiagnostico';
 import PaginaCalculadora, { Avisos, BotonCotizar } from '../../../components/calculadoras/PaginaCalculadora';
 import { useIndicadores } from '../../../hooks/useIndicadores';
 import { CAUSALES, calcularFiniquito, resumenFiniquito } from '../../../domain/calculadoras';
@@ -111,6 +112,7 @@ export default function CalculadoraFiniquito() {
         </>
       )}
     >
+      <InvitacionDiagnostico />
       <h2 className="font-heading text-2xl font-semibold text-primary-900">Cómo se calcula el finiquito</h2>
       <p><strong>Años de servicio.</strong> Si te despiden por necesidades de la empresa y trabajaste un año o más, te corresponde un mes de remuneración por cada año. Una fracción de más de 6 meses cuenta como un año completo. El tope legal es de 11 años.</p>
       <p><strong>Falta de aviso previo.</strong> Si no te avisaron con 30 días de anticipación, se suma un mes de remuneración.</p>
