@@ -35,6 +35,18 @@ export const SEMAFORO = {
   respondida: { etiqueta: 'Respondida', clase: 'bg-secondary-300' },
 };
 
+// La bandeja que ya se tenía, `minutos` después: avanza la espera y el semáforo de las que siguen
+// sin responder (misma regla que controllers/consultaController.js del backend)
+export const avanzarBandeja = (datos, minutos) => ({
+  ...datos,
+  consultas: datos.consultas.map((c) => {
+    if (c.primeraRespuestaAt) return c;
+    const minutosEspera = c.minutosEspera + minutos;
+    const usado = minutosEspera / 60 / datos.horasRespuesta;
+    return { ...c, minutosEspera, semaforo: usado >= 1 ? 'rojo' : usado >= 0.5 ? 'amarillo' : 'verde' };
+  }),
+});
+
 export const ETIQUETA_TRANSICION = {
   nueva: 'Reabrir',
   respondida: 'Marcar como respondida',

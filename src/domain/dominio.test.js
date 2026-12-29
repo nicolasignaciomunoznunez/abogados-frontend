@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calcularTotales, incluyeParaCotizar, precioNormal, precioServicio, redondear, repartirCuotas, sumaCuotas } from './cotizaciones';
-import { validarPasoConsulta } from './consultas';
+import { avanzarBandeja, validarPasoConsulta } from './consultas';
 import { normalizarRut, formatearRut } from './rut';
 import { duracion, formatearFecha, formatearMonto } from '../utils/formato';
 
@@ -49,6 +49,19 @@ describe('formulario "Cotiza tu caso"', () => {
     const e = validarPasoConsulta('datos', { nombre: 'Ana', email: 'malo', rut: '11111111-2', consentimientoDatos: false });
     expect(Object.keys(e).sort()).toEqual(['consentimientoDatos', 'email', 'rut']);
     expect(validarPasoConsulta('datos', { nombre: 'Ana', email: 'ana@correo.cl', rut: '11.111.111-1', consentimientoDatos: true })).toEqual({});
+  });
+});
+
+describe('bandeja sin cambios', () => {
+  it('avanza la espera y el semáforo solo de las sin responder', () => {
+    const datos = { horasRespuesta: 2, consultas: [
+      { id: 1, minutosEspera: 58, semaforo: 'verde', primeraRespuestaAt: null },
+      { id: 2, minutosEspera: 119, semaforo: 'amarillo', primeraRespuestaAt: null },
+      { id: 3, minutosEspera: 10, semaforo: 'respondida', primeraRespuestaAt: '2026-12-01' },
+    ] };
+    const r = avanzarBandeja(datos, 2);
+    expect(r.consultas.map((c) => [c.minutosEspera, c.semaforo])).toEqual([[60, 'amarillo'], [121, 'rojo'], [10, 'respondida']]);
+    expect(datos.consultas[0].minutosEspera).toBe(58);
   });
 });
 

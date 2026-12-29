@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { consultas } from '../../services/estudio';
 import { useCarga } from '../../hooks/useCarga';
-import { ESTADOS_CONSULTA, URGENCIAS, SEMAFORO } from '../../domain/consultas';
+import { ESTADOS_CONSULTA, URGENCIAS, SEMAFORO, avanzarBandeja } from '../../domain/consultas';
 import { NIVEL_PLAZO, cuantoFalta } from '../../domain/plazos';
 import { duracion, tiempoRelativo } from '../../utils/formato';
 import { Cargando, ErrorCarga, EstadoVacio, Insignia } from '../../components/ui/Basicos';
@@ -14,7 +14,14 @@ const CADA_MS = 60000;
 
 // Bandeja: consultas abiertas, primero las que tienen un plazo legal por vencer, luego las sin responder primero y ordenadas por tiempo de espera
 export default function Bandeja() {
-  const { datos, cargando, error, recargar } = useCarga(() => consultas.bandeja());
+  const ultima = useRef(null); // { datos, leida }: la última lista completa que mandó la API
+  const { datos, cargando, error, recargar } = useCarga(async () => {
+    const previa = ultima.current;
+    const r = await consultas.bandeja(previa?.datos.marca);
+    if (r.sinCambios) return avanzarBandeja(previa.datos, Math.floor((Date.now() - previa.leida) / 60000));
+    ultima.current = { datos: r, leida: Date.now() };
+    return r;
+  });
 
   // Las consultas nuevas aparecen solas mientras la bandeja está a la vista
   useEffect(() => {
@@ -27,7 +34,7 @@ export default function Bandeja() {
       <EncabezadoPagina
         titulo="Bandeja"
         descripcion={datos ? `${datos.sinResponder} sin responder · plazo de respuesta ${datos.horasRespuesta} h` : 'Consultas abiertas'}
-        acciones={<button type="button" className="btn-secondary" onClick={() => recargar()}>Actualizar</button>}
+        acciones={<button type="button" className="btn-secondary" onClick={() => { ultima.current = null; recargar(); }}>Actualizar</button>}
       />
       <div className="flex flex-wrap gap-4 text-xs text-secondary-600">
         {Object.entries(SEMAFORO).map(([k, s]) => (

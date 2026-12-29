@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { clsx } from 'clsx';
 import { consultas, cotizaciones, catalogo } from '../../services/estudio';
-import { descargarBlob, mensajeError } from '../../services/api';
+import { mensajeError } from '../../services/api';
+import { descargarArchivo } from '../../utils/descargas';
 import { useCarga } from '../../hooks/useCarga';
 import { useAuthStore, esAdmin } from '../../stores/authStore';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
@@ -83,19 +84,7 @@ export default function DetalleConsulta() {
     }
   };
 
-  const abrirAdjunto = async (a) => {
-    try {
-      const blob = await descargarBlob(consultas.adjuntoUrl(c.id, a.id));
-      const url = URL.createObjectURL(blob);
-      const enlace = document.createElement('a');
-      enlace.href = url;
-      enlace.download = a.nombreOriginal;
-      enlace.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-    } catch (err) {
-      toast.error(mensajeError(err, 'No se pudo descargar el adjunto'));
-    }
-  };
+  const abrirAdjunto = (a) => descargarArchivo(consultas.adjuntoUrl(c.id, a.id), a.nombreOriginal);
 
   return (
     <div className="space-y-6">
