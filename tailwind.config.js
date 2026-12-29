@@ -41,7 +41,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        heading: ['"Source Serif 4"', 'Georgia', 'serif'],
+        heading: ['"DJN Titulos"', 'Georgia', 'serif'],
       },
     },
   },

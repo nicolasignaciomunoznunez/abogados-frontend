@@ -4,9 +4,9 @@ import LayoutSitio from './components/sitio/LayoutSitio';
 import LayoutPanel from './components/panel/LayoutPanel';
 import RutaProtegida from './components/RutaProtegida';
 import { Cargando } from './components/ui/Basicos';
+import Inicio from './pages/sitio/Inicio';
 
-// Web pública
-const Inicio = lazy(() => import('./pages/sitio/Inicio'));
+// Web pública. El inicio va en el archivo principal: es la página que más se visita
 const Areas = lazy(() => import('./pages/sitio/Areas'));
 const DetalleArea = lazy(() => import('./pages/sitio/DetalleArea'));
 const Equipo = lazy(() => import('./pages/sitio/Equipo'));

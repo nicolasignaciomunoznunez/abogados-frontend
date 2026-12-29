@@ -1,2 +1,10 @@
 /img/*
   Cache-Control: public, max-age=604800
+
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+# Llevan un hash en el nombre, así que nunca cambian. No va "immutable": si alguien pide un archivo
+# mientras se publica, Cloudflare le entrega index.html y quedaría guardado como si fuera el archivo.
+/assets/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800

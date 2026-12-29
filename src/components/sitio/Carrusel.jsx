@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { fotoAncha } from '../../domain/imagenes';
+import FotoAncha from './FotoAncha';
 
 const SEGUNDOS = 6;
 const DESLIZAR_PX = 50;
@@ -19,9 +19,14 @@ export default function Carrusel({ laminas, etiqueta, children }) {
   const [indice, setIndice] = useState(0);
   const [pausado, setPausado] = useState(sinMovimiento);
   const [encima, setEncima] = useState(false);
+  const [primeraLista, setPrimeraLista] = useState(false);
+  const [vistas, setVistas] = useState([]);
   const inicioToque = useRef(null);
   const total = laminas.length;
   const actual = indice % total;
+  if (!vistas.includes(actual)) setVistas([...vistas, actual]);
+  // Solo se bajan las fotos ya vistas y la que sigue, y esa después de mostrar la primera
+  const conFoto = (i) => i === actual || vistas.includes(i) || (primeraLista && i === (actual + 1) % total);
   const mover = (paso) => setIndice((actual + paso + total) % total);
 
   useEffect(() => {
@@ -46,15 +51,12 @@ export default function Carrusel({ laminas, etiqueta, children }) {
       onTouchEnd={alSoltar}
     >
       <div className="absolute inset-0 -z-10">
-        {laminas.map((l, i) => (
-          <img
+        {laminas.map((l, i) => conFoto(i) && (
+          <FotoAncha
             key={l.id}
-            {...fotoAncha(l.foto)}
-            alt=""
-            width="1600"
-            height="900"
-            loading={i === 0 ? 'eager' : 'lazy'}
+            nombre={l.foto}
             fetchPriority={i === 0 ? 'high' : 'low'}
+            onLoad={() => setPrimeraLista(true)}
             className={clsx('absolute inset-0 h-full w-full object-cover transition-opacity duration-700 motion-reduce:transition-none', i === actual ? 'opacity-100' : 'opacity-0')}
           />
         ))}

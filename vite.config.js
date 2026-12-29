@@ -2,9 +2,10 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import paginasSeo from './plugins/paginasSeo.js';
 import cabecerasSeguridad from './plugins/cabeceras.js';
+import conexionApi from './plugins/conexionApi.js';
 
 export default defineConfig({
-  plugins: [react(), paginasSeo(), cabecerasSeguridad()],
+  plugins: [react(), paginasSeo(), cabecerasSeguridad(), conexionApi()],
   server: {
     // En desarrollo /api va al backend local (npm run dev en abogados-backend)
     proxy: {

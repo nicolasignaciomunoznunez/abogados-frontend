@@ -10,7 +10,7 @@
  *   acento    -> latón (detalles de marca, nunca para controles)
  *   secondary -> grises pizarra (texto, bordes, fondos)
  *   success / warning / error -> estados
- * Tipografía: Inter para el texto y Source Serif 4 (font-heading) para los títulos.
+ * Tipografía: Inter para el texto y Source Serif 4 (font-heading, solo peso 600) para los títulos.
  * Clases base: btn-*, card, input, badge, modal-*.
  *
  * Móvil: se diseña primero para pantallas de 360-430 px y se amplía con sm:/lg:.
@@ -19,6 +19,24 @@
  */
 
 @layer base {
+  /*
+   * Servidas desde la propia web: pedirlas a Google agregaba dos conexiones antes de mostrar algo.
+   * Sin <link rel="preload">: en un celular lento retrasa el primer texto unos 0,4 s.
+   * Solo los pesos que se usan: Inter 400 a 700 y los títulos en 600 (ver public/fonts/LICENCIAS.md).
+   */
+  @font-face {
+    font-family: 'Inter';
+    src: url('/fonts/inter-v21.woff2') format('woff2');
+    font-weight: 400 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'DJN Titulos';
+    src: url('/fonts/titulos-v15.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+  }
+
   html {
     @apply font-sans text-secondary-800 antialiased;
     -webkit-tap-highlight-color: transparent;
