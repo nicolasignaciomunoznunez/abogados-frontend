@@ -16,6 +16,7 @@ import DialogoConfirmacion from '../../components/ui/DialogoConfirmacion';
 import Modal, { PieModal } from '../../components/ui/Modal';
 import Campo from '../../components/ui/Campo';
 import Spinner from '../../components/ui/Spinner';
+import { ABONO_PAGADO } from '../../domain/pagos';
 import AbonoPanel from '../../components/panel/AbonoPanel';
 import CuotasCotizacion from '../../components/panel/CuotasCotizacion';
 import ItemsCotizacion from '../../components/panel/ItemsCotizacion';
@@ -192,6 +193,7 @@ export default function EditorCotizacion() {
           <h1 className="text-2xl font-bold text-secondary-900">{c.codigo}</h1>
           <span className="text-sm text-secondary-500">versión {c.version}</span>
           <Insignia clase={ESTADOS_COTIZACION[c.estado]?.clase}>{ESTADOS_COTIZACION[c.estado]?.etiqueta}</Insignia>
+          {c.abonoPagado && <Insignia clase={ABONO_PAGADO.clase}>{ABONO_PAGADO.etiqueta}</Insignia>}
           {ocupado && <Spinner className="h-4 w-4" />}
         </div>
         <p className="mt-1 text-sm text-secondary-500">
@@ -283,7 +285,7 @@ export default function EditorCotizacion() {
             </fieldset>
 
             {!conPlanes && usaCuotas && (
-              <CuotasCotizacion cuotas={cuotas} setCuotas={setCuotas} total={total} moneda={moneda} soloLectura={final}>
+              <CuotasCotizacion cuotas={cuotas} setCuotas={setCuotas} total={total} moneda={moneda} soloLectura={final} numeroPagada={c.abonoPagado ? datos.abono?.cuotaNumero : null}>
                 <button type="button" className="btn-primary" onClick={guardarCuotas} disabled={ocupado}>Guardar cuotas</button>
               </CuotasCotizacion>
             )}

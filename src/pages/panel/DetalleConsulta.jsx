@@ -12,6 +12,7 @@ import { ESTADOS_CONSULTA, URGENCIAS, ETIQUETA_TRANSICION } from '../../domain/c
 import { enlaceWhatsappCliente } from '../../domain/whatsapp';
 import { useEstudioStore } from '../../stores/estudioStore';
 import { ESTADOS_COTIZACION, textoPlanes } from '../../domain/cotizaciones';
+import { ABONO_PAGADO } from '../../domain/pagos';
 import { formatearFechaHora, formatearBytes, formatearMonto, duracion } from '../../utils/formato';
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
 import DialogoConfirmacion from '../../components/ui/DialogoConfirmacion';
@@ -172,7 +173,10 @@ export default function DetalleConsulta() {
                   <li key={q.id}>
                     <Link to={`/panel/cotizaciones/${q.id}`} className="flex items-center justify-between gap-2 rounded-lg border border-secondary-200 px-3 py-2 hover:bg-secondary-50">
                       <span><span className="font-medium">{q.codigo}</span> <span className="text-secondary-500">v{q.version}</span><br /><span className="text-xs">{formatearMonto(q.total, q.moneda)}{textoPlanes(q) && ` · ${textoPlanes(q)}`}</span></span>
-                      <Insignia clase={ESTADOS_COTIZACION[q.estado]?.clase}>{ESTADOS_COTIZACION[q.estado]?.etiqueta}</Insignia>
+                      <span className="flex flex-col items-end gap-1">
+                        <Insignia clase={ESTADOS_COTIZACION[q.estado]?.clase}>{ESTADOS_COTIZACION[q.estado]?.etiqueta}</Insignia>
+                        {q.abonoPagado && <Insignia clase={ABONO_PAGADO.clase}>{ABONO_PAGADO.etiqueta}</Insignia>}
+                      </span>
                     </Link>
                   </li>
                 ))}

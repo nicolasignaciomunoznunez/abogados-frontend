@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { cotizaciones } from '../../services/estudio';
 import { useCarga } from '../../hooks/useCarga';
 import { ESTADOS_COTIZACION, textoPlanes } from '../../domain/cotizaciones';
+import { ABONO_PAGADO } from '../../domain/pagos';
 import { formatearMonto, formatearFecha } from '../../utils/formato';
 import { Cargando, ErrorCarga, EstadoVacio, Insignia, Pestanas } from '../../components/ui/Basicos';
 import EncabezadoPagina from '../../components/ui/EncabezadoPagina';
@@ -55,7 +56,7 @@ export default function ListaCotizaciones() {
                     <td className="whitespace-nowrap"><Link to={`/panel/cotizaciones/${c.id}`} className="font-medium text-primary-700 hover:underline">{c.codigo}</Link>{c.version > 1 && <span className="ml-1 text-xs text-secondary-500">v{c.version}</span>}</td>
                     <td><p className="font-medium text-secondary-900">{c.nombreCliente}</p><p className="text-xs text-secondary-500">{c.titulo}</p></td>
                     <td className="whitespace-nowrap text-right font-medium">{formatearMonto(c.total, c.moneda)}{textoPlanes(c) && <p className="text-xs font-normal text-secondary-500">{textoPlanes(c)}</p>}</td>
-                    <td><Insignia clase={ESTADOS_COTIZACION[c.estado]?.clase}>{ESTADOS_COTIZACION[c.estado]?.etiqueta}</Insignia></td>
+                    <td><div className="flex flex-col items-start gap-1"><Insignia clase={ESTADOS_COTIZACION[c.estado]?.clase}>{ESTADOS_COTIZACION[c.estado]?.etiqueta}</Insignia>{c.abonoPagado && <Insignia clase={ABONO_PAGADO.clase}>{ABONO_PAGADO.etiqueta}</Insignia>}</div></td>
                     <td className="whitespace-nowrap">{formatearFecha(c.fechaEnvio)}</td>
                     <td className="whitespace-nowrap">{c.fechaPrimeraVista ? formatearFecha(c.fechaPrimeraVista) : <span className="text-secondary-400">No</span>}</td>
                     <td className="whitespace-nowrap">{formatearFecha(c.fechaVencimiento)}</td>

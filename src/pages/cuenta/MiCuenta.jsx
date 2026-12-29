@@ -5,8 +5,10 @@ import { useCarga } from '../../hooks/useCarga';
 import { useAuthStore } from '../../stores/authStore';
 import { ESTADOS_CASO } from '../../domain/casos';
 import { ESTADOS_COTIZACION, conPlan, planPrincipal } from '../../domain/cotizaciones';
+import { ABONO_PAGADO } from '../../domain/pagos';
 import { formatearMonto, formatearFecha } from '../../utils/formato';
 import { Cargando, ErrorCarga, EstadoVacio, Insignia } from '../../components/ui/Basicos';
+import ComprobanteAbono from '../../components/ComprobanteAbono';
 import ElegirPlan from '../../components/ElegirPlan';
 import ResumenCotizacion from '../../components/ResumenCotizacion';
 import Modal from '../../components/ui/Modal';
@@ -72,9 +74,10 @@ export default function MiCuenta() {
                     <span className="block font-medium text-secondary-900">{c.titulo}</span>
                     <span className="text-sm text-secondary-500">{c.codigo} · enviada {formatearFecha(c.fechaEnvio)} · vence {formatearFecha(c.fechaVencimiento)}</span>
                   </span>
-                  <span className="flex items-center gap-3">
+                  <span className="flex flex-wrap items-center gap-3">
                     <span className="font-semibold">{c.numeroPlanes > 0 && !c.planElegido ? `${c.numeroPlanes} planes` : formatearMonto(c.total, c.moneda)}</span>
                     <Insignia clase={ESTADOS_COTIZACION[c.estado]?.clase}>{ESTADOS_COTIZACION[c.estado]?.etiqueta}</Insignia>
+                    {c.abonoPagado && <Insignia clase={ABONO_PAGADO.clase}>{ABONO_PAGADO.etiqueta}</Insignia>}
                   </span>
                 </button>
               </li>
@@ -88,6 +91,7 @@ export default function MiCuenta() {
           <>
             {plan && <div className="mb-6"><ElegirPlan planes={detalle.planes} moneda={detalle.moneda} elegidoId={plan.id} onElegir={setPlanId} /></div>}
             <ResumenCotizacion cotizacion={conPlan(detalle, plan)} />
+            {detalle.abono?.estado === 'pagado' && <ComprobanteAbono abono={detalle.abono} />}
             {['enviada', 'vista'].includes(detalle.estado) && (
               <p className="mt-6 rounded-lg bg-acento-50 px-4 py-3 text-sm text-acento-900">Para aprobar o rechazar, usa el botón del correo que te enviamos con esta cotización.</p>
             )}

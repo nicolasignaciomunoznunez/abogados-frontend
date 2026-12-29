@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import AbonoCliente from './AbonoCliente';
+import ResumenCotizacion from '../ResumenCotizacion';
 
 const { pagarAbono } = vi.hoisted(() => ({ pagarAbono: vi.fn() }));
 vi.mock('../../services/estudio', () => ({ publico: { pagarAbono } }));
@@ -42,5 +43,20 @@ describe('AbonoCliente', () => {
     expect(screen.getByText('1213')).toBeInTheDocument();
     expect(screen.getByText('Crédito terminada en 6623')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+});
+
+describe('ResumenCotizacion', () => {
+  const cot = { moneda: 'CLP', total: 650000, subtotal: 650000, items: [], formaPago: 'cuotas', cuotas: [{ numero: 1, descripcion: 'Al firmar', monto: 250000 }, { numero: 2, descripcion: 'Al demandar', monto: 400000 }] };
+
+  it('marca solo la cuota pagada', () => {
+    render(<ResumenCotizacion cotizacion={{ ...cot, abono: { ...pendiente, cuotaNumero: 1, estado: 'pagado' } }} />);
+    expect(screen.getAllByText('Pagada')).toHaveLength(1);
+    expect(screen.getByText('Pagada').closest('li')).toHaveTextContent('Al firmar');
+  });
+
+  it('sin pago no marca nada', () => {
+    render(<ResumenCotizacion cotizacion={{ ...cot, abono: { ...pendiente, cuotaNumero: 1 } }} />);
+    expect(screen.queryByText('Pagada')).not.toBeInTheDocument();
   });
 });

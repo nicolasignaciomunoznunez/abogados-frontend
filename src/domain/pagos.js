@@ -7,6 +7,8 @@ export const RESULTADOS_PAGO = {
   expirado: 'Se acabó el tiempo para pagar y no se hizo ningún cobro. Puedes intentar de nuevo.',
 };
 
+export const ABONO_PAGADO = { etiqueta: 'Abono pagado', clase: 'whitespace-nowrap bg-success-100 text-success-800' };
+
 export const TIPOS_PAGO = {
   VD: 'Débito', VP: 'Prepago', VN: 'Crédito', VC: 'Crédito en cuotas', SI: 'Crédito, 3 cuotas sin interés',
   S2: 'Crédito, 2 cuotas sin interés', NC: 'Crédito, cuotas sin interés',

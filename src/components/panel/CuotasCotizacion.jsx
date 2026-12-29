@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { repartirCuotas, sumaCuotas } from '../../domain/cotizaciones';
 import { formatearMonto } from '../../utils/formato';
+import { Insignia } from '../ui/Basicos';
 
 // Calendario de cuotas de la cotización o de un plan. `children` va junto a "+ Cuota" (por ejemplo, guardar).
-export default function CuotasCotizacion({ cuotas, setCuotas, total, moneda, soloLectura, children }) {
+// `numeroPagada`: la cuota ya pagada en línea.
+export default function CuotasCotizacion({ cuotas, setCuotas, total, moneda, soloLectura, numeroPagada, children }) {
   const [cantidad, setCantidad] = useState(3);
   const m = (v) => formatearMonto(v, moneda);
   const diferencia = cuotas.length ? Math.round((sumaCuotas(cuotas) - total) * 100) / 100 : 0;
@@ -27,6 +29,7 @@ export default function CuotasCotizacion({ cuotas, setCuotas, total, moneda, sol
             <input aria-label={`Descripción cuota ${i + 1}`} className="input col-span-5 py-1.5" disabled={soloLectura} value={q.descripcion} maxLength={150} placeholder={`Cuota ${i + 1}`} onChange={cambiar(i, 'descripcion')} />
             <input aria-label={`Monto cuota ${i + 1}`} type="number" min="0" className="input col-span-3 py-1.5 text-right" disabled={soloLectura} value={q.monto} onChange={cambiar(i, 'monto')} />
             <input aria-label={`Fecha cuota ${i + 1}`} type="date" className="input col-span-3 px-2 py-1.5" disabled={soloLectura} value={q.fechaEstimada} onChange={cambiar(i, 'fechaEstimada')} />
+            {numeroPagada === i + 1 && <span className="col-span-12 -mt-1 mb-2 justify-self-start"><Insignia clase="bg-success-100 text-success-800">Pagada</Insignia></span>}
             {!soloLectura && <button type="button" aria-label={`Quitar cuota ${i + 1}`} className="col-span-1 text-secondary-400 hover:text-error-600" onClick={() => setCuotas(cuotas.filter((_, j) => j !== i))}>✕</button>}
           </li>
         ))}

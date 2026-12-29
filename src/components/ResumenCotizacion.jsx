@@ -1,12 +1,16 @@
 import { FORMAS_PAGO, precioHonorarios } from '../domain/cotizaciones';
 import { formatearMonto, formatearFecha } from '../utils/formato';
 
+const Pagado = ({ children }) => <span className="ml-2 whitespace-nowrap rounded-full bg-success-100 px-2 py-0.5 text-xs font-medium text-success-800">{children}</span>;
+
 // Detalle de una cotización tal como la ve el cliente (ítems, totales, forma de pago y condiciones)
 export default function ResumenCotizacion({ cotizacion: c }) {
   const m = (v) => formatearMonto(v, c.moneda);
   // En cuota litis pura no hay monto fijo: un "Total $0" confunde
   const soloLitis = c.formaPago === 'cuota_litis' && !(Number(c.total) > 0);
   const total = soloLitis ? precioHonorarios(c, formatearMonto) : m(c.total);
+  // Lo pagado en línea: una cuota, o el total si no hay cuotas (cuotaNumero null)
+  const pagado = c.abono?.estado === 'pagado' ? c.abono : null;
   return (
     <div className="space-y-6">
       {c.descripcionCaso && (
@@ -71,12 +75,13 @@ export default function ResumenCotizacion({ cotizacion: c }) {
           <p className="mt-1 text-sm text-secondary-700">
             {FORMAS_PAGO[c.formaPago]}
             {['cuota_litis', 'mixto'].includes(c.formaPago) && c.porcentajeLitis != null && `: ${c.porcentajeLitis}% de lo obtenido`}
+            {pagado && pagado.cuotaNumero == null && <Pagado>Pagado</Pagado>}
           </p>
           {c.cuotas?.length > 0 && (
             <ul className="mt-2 space-y-1 text-sm text-secondary-700">
               {c.cuotas.map((q, i) => (
                 <li key={q.id ?? i} className="flex justify-between gap-3">
-                  <span>{q.descripcion || `Cuota ${i + 1}`}{q.fechaEstimada ? ` (${formatearFecha(q.fechaEstimada)})` : ''}</span>
+                  <span>{q.descripcion || `Cuota ${i + 1}`}{q.fechaEstimada ? ` (${formatearFecha(q.fechaEstimada)})` : ''}{pagado && pagado.cuotaNumero === q.numero && <Pagado>Pagada</Pagado>}</span>
                   <span>{m(q.monto)}</span>
                 </li>
               ))}
