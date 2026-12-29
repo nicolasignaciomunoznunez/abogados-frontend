@@ -3,12 +3,10 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuthStore, esEstudio } from '../../stores/authStore';
 import { mensajeError } from '../../services/api';
+import { rutaInterna } from '../../utils/rutas';
 import TarjetaAuth from '../../components/sitio/TarjetaAuth';
 import Campo from '../../components/ui/Campo';
 import Spinner from '../../components/ui/Spinner';
-
-// Solo acepta rutas internas en ?volver= (evita redirecciones a otros sitios)
-const destinoSeguro = (v) => (v && v.startsWith('/') && !v.startsWith('//') ? v : null);
 
 export default function Ingresar() {
   const { usuario, ingresar } = useAuthStore();
@@ -21,7 +19,7 @@ export default function Ingresar() {
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
-  const inicio = (u) => destinoSeguro(params.get('volver')) || (esEstudio(u) ? '/panel' : '/mi-cuenta');
+  const inicio = (u) => rutaInterna(params.get('volver')) || (esEstudio(u) ? '/panel' : '/mi-cuenta');
   if (usuario) return <Navigate to={inicio(usuario)} replace />;
 
   // Sin código, el servidor le manda uno nuevo al equipo del estudio
