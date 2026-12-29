@@ -56,7 +56,7 @@ export const auth = {
 
 export const consultas = {
   listar: (params) => d(api.get('/consultas', { params })),
-  bandeja: () => d(api.get('/consultas/bandeja')),
+  bandeja: (marca) => d(api.get('/consultas/bandeja', { params: { marca } })),
   obtener: (id) => d(api.get(`/consultas/${id}`)),
   cambiarEstado: (id, estado) => d(api.patch(`/consultas/${id}/estado`, { estado })),
   asignar: (id, abogadoId) => d(api.patch(`/consultas/${id}/asignar`, { abogadoId })),

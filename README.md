@@ -35,7 +35,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 **Cuenta** (`src/pages/cuenta`): ingresar (si la API tiene `CODIGO_INGRESO=si`, al equipo le pide además un código que llega a su correo), registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus casos y cotizaciones.
 
 **Panel** (`/panel`, abogado y admin; `src/pages/panel`)
-- Bandeja: abiertas, arriba las que tienen un plazo legal a 15 días o menos, luego las sin responder, con tiempo de espera y semáforo; marca las que tienen un mensaje nuevo del cliente y se actualiza sola cada minuto.
+- Bandeja: abiertas, arriba las que tienen un plazo legal a 15 días o menos, luego las sin responder, con tiempo de espera y semáforo; marca las que tienen un mensaje nuevo del cliente y se actualiza sola cada minuto (la lista solo se baja de nuevo si algo cambió).
 - Consultas con filtros; detalle con conversación, plantillas en un clic (o `/atajo` + Tab), notas internas, plazo legal (corregir o quitar), respuestas del diagnóstico, estados, descarte, reasignación (admin) y "Crear cotización".
 - Asistente con IA (solo si la API trae `iaDisponible`): "Sugerir con IA" rellena la respuesta y "Sugerir cotización con IA" propone un borrador. Muestra qué revisar y el texto exacto que recibió la IA; siempre envía el abogado.
 - Cotizaciones por estado; editor con ítems del catálogo, total en vivo, cuotas, forma de pago, vista previa del PDF, enviar, reenviar, copiar link, duplicar, anular e historial. "Ofrecer planes para elegir" cambia el precio único por 2 o 3 planes, cada uno con sus ítems y forma de pago (`PlanesCotizacion`). Editar una enviada pide confirmar porque crea una nueva versión.
