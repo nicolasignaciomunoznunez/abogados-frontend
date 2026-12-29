@@ -5,7 +5,13 @@ const AREAS_CON_FOTO = ['familia', 'laboral', 'civil', 'penal', 'comercial', 'in
 // Un área creada en el panel que no tenga foto propia usa la general
 export const fotoArea = (slug) => `/img/areas/${AREAS_CON_FOTO.includes(slug) ? slug : 'general'}.webp`;
 
-// Fotos anchas: versión liviana para el celular y grande para el computador
+// Miniaturas (listas compactas): el navegador elige la chica si la foto se ve chica
+export const fotoAreaSet = (slug) => {
+  const foto = fotoArea(slug);
+  return `${foto.replace('.webp', '-480.webp')} 480w, ${foto} 800w`;
+};
+
+// Respaldo WebP de las fotos anchas. Lo normal es que se use el AVIF de components/sitio/FotoAncha.jsx
 export const fotoAncha = (nombre) => ({
   src: `/img/inicio/${nombre}-800.webp`,
   srcSet: `/img/inicio/${nombre}-800.webp 800w, /img/inicio/${nombre}-1600.webp 1600w`,

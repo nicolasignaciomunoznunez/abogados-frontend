@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import BuscadorDudas from '../../components/sitio/BuscadorDudas';
 import EjemploCotizacion from '../../components/sitio/EjemploCotizacion';
+import FotoAncha from '../../components/sitio/FotoAncha';
 import InvitacionDiagnostico from '../../components/sitio/InvitacionDiagnostico';
 import Portada from '../../components/sitio/Portada';
 import TarjetaArea from '../../components/sitio/TarjetaArea';
 import TarjetasCalculadoras from '../../components/calculadoras/TarjetasCalculadoras';
-import { fotoAncha } from '../../domain/imagenes';
 import { useEstudioStore } from '../../stores/estudioStore';
 
 // Las primeras según el orden del panel; el resto queda en /areas
@@ -48,7 +48,7 @@ export default function Inicio() {
       </section>
 
       <section className="relative overflow-hidden bg-primary-900 text-center text-white">
-        <img {...fotoAncha('cierre')} alt="" width="1600" height="900" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+        <FotoAncha nombre="cierre" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-30" />
         <div className="contenedor relative py-20">
           <h2 className="font-heading text-3xl font-semibold">¿Listo para contarnos tu caso?</h2>
           <p className="mt-2 text-primary-100">La primera evaluación y la cotización no tienen costo.</p>

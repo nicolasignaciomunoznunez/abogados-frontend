@@ -30,6 +30,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 - `/agendar`: elegir modalidad, abogado (o el primero disponible) y hora, sin cuenta. Con `?consulta=&t=` toma los datos de la consulta. El enlace del menú aparece solo si algún abogado tiene su agenda activa.
 - `/reunion/:codigo?t=`: ver, cambiar de hora o cancelar la reunión desde el correo.
 - Fotos en `public/img` (autores en `CREDITOS.md`); cada área usa `areas/<slug>.webp` y, si no está en `domain/imagenes.js`, `general.webp`.
+  Al agregar un área con foto: también `<slug>-480.webp` (480 px de ancho). Las de la portada (`inicio/`) van en `-1600.avif`, `-movil.avif` (cuadrado central de 900 px), `-1600.webp` y `-800.webp`.
 
 **Cuenta** (`src/pages/cuenta`): ingresar, registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus casos y cotizaciones.
 
@@ -52,6 +53,9 @@ Los permisos del frontend son solo de interfaz: la seguridad real está en la AP
 - `src/domain/`: estados, etiquetas y cálculos espejo del backend (totales, cuotas, validación del formulario, RUT).
 - `plugins/paginasSeo.js`: en el build crea un HTML con título y descripción propios por cada página de `src/domain/seo.js`, más `robots.txt` y `sitemap.xml` (dominio: `VITE_SITE_URL` o, en Vercel, el de producción).
 - `plugins/cabeceras.js`: en el build agrega a `dist/_headers` las cabeceras de seguridad (Cloudflare Pages). La política de contenido usa `VITE_API_URL`; un servicio externo nuevo (analítica, mapas) hay que sumarlo ahí o el navegador lo bloquea.
+- `plugins/conexionApi.js`: en el build agrega al HTML el aviso para conectarse antes a la API.
+- `public/fonts`: tipografías servidas desde la propia web (los títulos solo tienen el peso 600). `public/_headers`: cuánto guarda el navegador cada archivo.
+- `src/domain/areasIniciales.js`: copia de las áreas para mostrarlas aunque la API esté despertando.
 - `src/components/ui/`: piezas copiadas de InfraExpert (Modal, Campo, DialogoConfirmacion...).
 
 ## Pendiente

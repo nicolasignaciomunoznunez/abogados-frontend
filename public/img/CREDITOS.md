@@ -20,3 +20,5 @@ Todas son de [Unsplash](https://unsplash.com/license): gratis, con uso comercial
 | `areas/tributario` | Jakub Żerdzicki | https://unsplash.com/photos/a-calculator-sitting-on-top-of-a-table-next-to-a-laptop-8wLZi9OhsWU |
 | `areas/migratorio` | Kit | https://unsplash.com/photos/passport-with-multiple-ink-stamps-htQznS-Rx7w |
 | `areas/general` | Giammarco Boscaro | https://unsplash.com/photos/book-lot-on-black-wooden-shelf-zeH-ljawHtg |
+
+Las versiones `-movil`, `-1600.avif` y `-480` son recortes o copias más livianas de las mismas fotos.

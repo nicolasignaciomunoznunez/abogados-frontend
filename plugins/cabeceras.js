@@ -10,8 +10,8 @@ export const politica = (apiUrl) => {
     "default-src 'self'",
     "script-src 'self'",
     // react-hot-toast y los style={} de React necesitan estilos en línea
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     // Las fotos del equipo pueden estar en cualquier sitio https
     "img-src 'self' data: blob: https:",
     `connect-src 'self'${api}`,
