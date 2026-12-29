@@ -9,8 +9,8 @@ export default function ResumenCotizacion({ cotizacion: c }) {
   // En cuota litis pura no hay monto fijo: un "Total $0" confunde
   const soloLitis = c.formaPago === 'cuota_litis' && !(Number(c.total) > 0);
   const total = soloLitis ? precioHonorarios(c, formatearMonto) : m(c.total);
-  // Lo pagado en línea: una cuota, o el total si no hay cuotas (cuotaNumero null)
-  const pagado = c.abono?.estado === 'pagado' ? c.abono : null;
+  // Una cuota, o el total si no hay cuotas (cuotaNumero null)
+  const pagada = (numero) => c.cuotasPagadas?.some((q) => q.cuotaNumero === numero);
   return (
     <div className="space-y-6">
       {c.descripcionCaso && (
@@ -75,13 +75,13 @@ export default function ResumenCotizacion({ cotizacion: c }) {
           <p className="mt-1 text-sm text-secondary-700">
             {FORMAS_PAGO[c.formaPago]}
             {['cuota_litis', 'mixto'].includes(c.formaPago) && c.porcentajeLitis != null && `: ${c.porcentajeLitis}% de lo obtenido`}
-            {pagado && pagado.cuotaNumero == null && <Pagado>Pagado</Pagado>}
+            {pagada(null) && <Pagado>Pagado</Pagado>}
           </p>
           {c.cuotas?.length > 0 && (
             <ul className="mt-2 space-y-1 text-sm text-secondary-700">
               {c.cuotas.map((q, i) => (
                 <li key={q.id ?? i} className="flex justify-between gap-3">
-                  <span>{q.descripcion || `Cuota ${i + 1}`}{q.fechaEstimada ? ` (${formatearFecha(q.fechaEstimada)})` : ''}{pagado && pagado.cuotaNumero === q.numero && <Pagado>Pagada</Pagado>}</span>
+                  <span>{q.descripcion || `Cuota ${i + 1}`}{q.fechaEstimada ? ` (${formatearFecha(q.fechaEstimada)})` : ''}{pagada(q.numero) && <Pagado>Pagada</Pagado>}</span>
                   <span>{m(q.monto)}</span>
                 </li>
               ))}

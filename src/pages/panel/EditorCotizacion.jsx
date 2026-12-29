@@ -16,8 +16,10 @@ import DialogoConfirmacion from '../../components/ui/DialogoConfirmacion';
 import Modal, { PieModal } from '../../components/ui/Modal';
 import Campo from '../../components/ui/Campo';
 import Spinner from '../../components/ui/Spinner';
-import { ABONO_PAGADO } from '../../domain/pagos';
+import { ABONO_PAGADO, pagosPendientes } from '../../domain/pagos';
+import { esAdmin, useAuthStore } from '../../stores/authStore';
 import AbonoPanel from '../../components/panel/AbonoPanel';
+import ModalTransferencia from '../../components/panel/ModalTransferencia';
 import CuotasCotizacion from '../../components/panel/CuotasCotizacion';
 import ItemsCotizacion from '../../components/panel/ItemsCotizacion';
 import PlanesCotizacion from '../../components/panel/PlanesCotizacion';
@@ -31,6 +33,7 @@ export default function EditorCotizacion() {
   const { id } = useParams();
   const navegar = useNavigate();
   const areas = useEstudioStore((s) => s.areas);
+  const admin = useAuthStore((s) => esAdmin(s.usuario));
   const { datos, cargando, error, recargar } = useCarga(() => cotizaciones.obtener(id), [id]);
   const eventos = useCarga(() => cotizaciones.eventos(id), [id]);
   const { confirmar, dialogo } = useConfirmacion();
@@ -42,6 +45,7 @@ export default function EditorCotizacion() {
   const [anulando, setAnulando] = useState(false);
   const [motivoAnular, setMotivoAnular] = useState('');
   const [planesPendientes, setPlanesPendientes] = useState(false);
+  const [transfiriendo, setTransfiriendo] = useState(false);
 
   const c = datos?.cotizacion;
   const anterior = useRef(null);
@@ -65,6 +69,8 @@ export default function EditorCotizacion() {
   if (cargando || (c && !form)) return <Cargando />;
   if (error) return <ErrorCarga mensaje={error} onReintentar={recargar} />;
 
+  const cuotasPagadas = datos.cuotasPagadas || [];
+  const porPagar = c.estado === 'aprobada' ? pagosPendientes(c, cuotasPagadas) : [];
   const final = ESTADOS_FINALES.includes(c.estado);
   const moneda = form.moneda;
   const m = (v) => formatearMonto(v, moneda);
@@ -153,6 +159,11 @@ export default function EditorCotizacion() {
   };
 
   const reenviar = () => ejecutar(() => cotizaciones.reenviar(c.id), { editar: false });
+
+  const quitarTransferencia = async (q) => {
+    if (!(await confirmar({ titulo: '¿Quitar esta transferencia?', mensaje: `${formatearMonto(q.monto)} del ${formatearFecha(q.fecha)}. El pago vuelve a quedar pendiente y el cliente dejará de verlo como pagado. No se le avisa por correo.`, accion: 'Quitar', peligro: true }))) return;
+    ejecutar(() => cotizaciones.quitarTransferencia(c.id, q.transferenciaId), { editar: false });
+  };
 
   const duplicar = async () => {
     const r = await ejecutar(() => cotizaciones.duplicar(c.id), { editar: false });
@@ -285,7 +296,7 @@ export default function EditorCotizacion() {
             </fieldset>
 
             {!conPlanes && usaCuotas && (
-              <CuotasCotizacion cuotas={cuotas} setCuotas={setCuotas} total={total} moneda={moneda} soloLectura={final} numeroPagada={c.abonoPagado ? datos.abono?.cuotaNumero : null}>
+              <CuotasCotizacion cuotas={cuotas} setCuotas={setCuotas} total={total} moneda={moneda} soloLectura={final} pagadas={cuotasPagadas.map((q) => q.cuotaNumero)}>
                 <button type="button" className="btn-primary" onClick={guardarCuotas} disabled={ocupado}>Guardar cuotas</button>
               </CuotasCotizacion>
             )}
@@ -317,7 +328,14 @@ export default function EditorCotizacion() {
               <div className="flex justify-between"><dt className="text-secondary-500">Área</dt><dd>{c.areaNombre || '-'}</dd></div>
             </dl>
           </section>
-          {c.estado === 'aprobada' && datos.abono && <AbonoPanel abono={datos.abono} />}
+          {c.estado === 'aprobada' && datos.abono && (
+            <AbonoPanel
+              abono={datos.abono}
+              cuotasPagadas={cuotasPagadas}
+              onRegistrar={admin && porPagar.length > 0 ? () => setTransfiriendo(true) : undefined}
+              onQuitar={admin ? quitarTransferencia : undefined}
+            />
+          )}
           <section className="card p-4 text-sm">
             <h2 className="font-semibold text-secondary-900">Historial</h2>
             <ol className="mt-3 space-y-3 border-l border-secondary-200 pl-4">
@@ -344,6 +362,9 @@ export default function EditorCotizacion() {
           <textarea id="motivoAnular" rows={2} className="input" value={motivoAnular} onChange={(e) => setMotivoAnular(e.target.value)} maxLength={300} />
         </form>
       </Modal>
+      {transfiriendo && (
+        <ModalTransferencia cotizacion={c} pendientes={porPagar} onCerrar={() => setTransfiriendo(false)} onGuardado={() => { setTransfiriendo(false); recargar({ silenciosa: true }); }} />
+      )}
       <DialogoConfirmacion {...dialogo} />
     </div>
   );

@@ -95,6 +95,8 @@ export const cotizaciones = {
   eventos: (id) => d(api.get(`/cotizaciones/${id}/eventos`)),
   seguimiento: () => d(api.get('/cotizaciones/seguimiento')),
   registrarContacto: (id, datos) => d(api.post(`/cotizaciones/${id}/contactos`, datos)),
+  registrarTransferencia: (id, datos) => d(api.post(`/cotizaciones/${id}/transferencias`, datos)),
+  quitarTransferencia: (id, transferenciaId) => d(api.delete(`/cotizaciones/${id}/transferencias/${transferenciaId}`)),
   pdfUrl: (id) => `/cotizaciones/${id}/pdf`,
 };
 
