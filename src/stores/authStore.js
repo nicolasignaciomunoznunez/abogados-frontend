@@ -11,8 +11,10 @@ export const useAuthStore = create(
       token: null,
       verificada: false,
 
-      ingresar: async (email, password) => {
-        const { data } = await api.post('/auth/iniciar-sesion', { email, password });
+      // Devuelve el usuario, o { requiereCodigo } si es del estudio: hay que repetir con el código del correo
+      ingresar: async (email, password, codigo) => {
+        const { data } = await api.post('/auth/iniciar-sesion', { email, password, codigo });
+        if (data.requiereCodigo) return data;
         set({ usuario: data.usuario, token: data.token, verificada: true });
         return data.usuario;
       },

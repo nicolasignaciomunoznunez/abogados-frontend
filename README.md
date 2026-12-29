@@ -31,7 +31,7 @@ En producción, `VITE_API_URL` apunta a la API de Render (ej: `https://abogados-
 - `/reunion/:codigo?t=`: ver, cambiar de hora o cancelar la reunión desde el correo.
 - Fotos en `public/img` (autores en `CREDITOS.md`); cada área usa `areas/<slug>.webp` y, si no está en `domain/imagenes.js`, `general.webp`.
 
-**Cuenta** (`src/pages/cuenta`): ingresar, registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus casos y cotizaciones.
+**Cuenta** (`src/pages/cuenta`): ingresar (al equipo del estudio le pide además un código que llega a su correo), registro con código de 6 dígitos, recuperar contraseña y "Mi cuenta" del cliente con sus casos y cotizaciones.
 
 **Panel** (`/panel`, abogado y admin; `src/pages/panel`)
 - Bandeja: abiertas, arriba las que tienen un plazo legal a 15 días o menos, luego las sin responder, con tiempo de espera y semáforo; marca las que tienen un mensaje nuevo del cliente y se actualiza sola cada minuto.
