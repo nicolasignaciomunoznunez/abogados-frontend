@@ -3,19 +3,8 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { useEstudioStore } from '../../stores/estudioStore';
 import { useAuthStore, esEstudio } from '../../stores/authStore';
+import Logo from '../ui/Logo';
 import BotonWhatsapp from './BotonWhatsapp';
-
-export function Logo({ nombre, claro = false }) {
-  return (
-    <span className="flex items-center gap-2.5">
-      <svg aria-hidden="true" viewBox="0 0 32 32" className="h-8 w-8 flex-shrink-0">
-        <rect width="32" height="32" rx="6" fill={claro ? '#ffffff1a' : '#1b2a41'} />
-        <path d="M16 6v20M9 26h14M8 11h16M11 11l-3.5 7h7L11 11zm10 0l-3.5 7h7L21 11z" stroke="#c19e62" strokeWidth="1.8" fill="none" strokeLinejoin="round" strokeLinecap="round" />
-      </svg>
-      <span className={clsx('font-heading text-lg font-semibold leading-tight', claro ? 'text-white' : 'text-primary-900')}>{nombre}</span>
-    </span>
-  );
-}
 
 const ENLACES = [
   { a: '/areas', texto: 'Áreas' },

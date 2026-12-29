@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
-import { Logo } from '../sitio/LayoutSitio';
+import Logo from '../ui/Logo';
 import { useAuthStore, esAdmin } from '../../stores/authStore';
 import { useEstudioStore } from '../../stores/estudioStore';
 import { useSeguimientoStore } from '../../stores/seguimientoStore';
