@@ -7,6 +7,7 @@ import { useCarga } from '../../hooks/useCarga';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { useAuthStore, esAdmin } from '../../stores/authStore';
 import { ESTADOS_CASO, TIPOS_FECHA, separarFechas } from '../../domain/casos';
+import { ABONO_PAGADO } from '../../domain/pagos';
 import { formatearBytes, formatearFecha } from '../../utils/formato';
 import { descargarArchivo } from '../../utils/descargas';
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
@@ -53,7 +54,7 @@ export default function DetalleCaso() {
 
   if (cargando) return <Cargando />;
   if (error) return <ErrorCarga mensaje={error} onReintentar={recargar} />;
-  const { caso: c, avances, documentos, fechas, linkCliente } = datos;
+  const { caso: c, avances, documentos, fechas, linkCliente, abono } = datos;
   const { proximas, pasadas } = separarFechas(fechas);
 
   const mostrar = (r) => {
@@ -108,6 +109,7 @@ export default function DetalleCaso() {
         <Link to="/panel/casos" className="text-sm text-secondary-500 hover:text-primary-700">← Casos</Link>
         <div className="mt-1 flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-bold text-secondary-900">{c.titulo}</h1>
+          {abono && <Insignia clase={ABONO_PAGADO.clase}>{ABONO_PAGADO.etiqueta}</Insignia>}
           <Insignia clase={ESTADOS_CASO[c.estado]?.clase}>{ESTADOS_CASO[c.estado]?.etiqueta}</Insignia>
         </div>
         <p className="mt-1 text-sm text-secondary-500">

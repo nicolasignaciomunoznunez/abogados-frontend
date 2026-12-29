@@ -5,6 +5,7 @@ import { publico } from '../../services/estudio';
 import { mensajeError } from '../../services/api';
 import { useCarga } from '../../hooks/useCarga';
 import { ESTADOS_COTIZACION, conPlan, planPrincipal, precioHonorarios } from '../../domain/cotizaciones';
+import { ABONO_PAGADO } from '../../domain/pagos';
 import { formatearMonto, formatearFecha, formatearFechaHora } from '../../utils/formato';
 import { Cargando, ErrorCarga, Insignia } from '../../components/ui/Basicos';
 import ElegirPlan from '../../components/ElegirPlan';
@@ -68,10 +69,30 @@ export default function CotizacionCliente() {
           <h1 className="font-heading text-3xl font-semibold text-primary-900">{c.titulo}</h1>
           <p className="mt-1 text-sm text-secondary-600">Para {c.nombreCliente}{c.abogadoNombre ? ` · Abogado: ${c.abogadoNombre}` : ''}</p>
         </div>
-        <Insignia clase={estado?.clase}>{estado?.etiqueta}</Insignia>
+        <div className="flex gap-2">
+          <Insignia clase={estado?.clase}>{estado?.etiqueta}</Insignia>
+          {c.abono?.estado === 'pagado' && <Insignia clase={ABONO_PAGADO.clase}>{ABONO_PAGADO.etiqueta}</Insignia>}
+        </div>
       </div>
 
       {plan && <div className="mt-8"><ElegirPlan planes={c.planes} moneda={c.moneda} elegidoId={plan.id} onElegir={setPlanId} /></div>}
+
+      {/* Aprobada: lo que sigue (pagar, o el comprobante) va antes del detalle */}
+      {c.estado === 'aprobada' && (
+        <div className="mt-6 rounded-lg bg-success-50 px-4 py-3 text-sm text-success-800">
+          <p>Aprobada por {c.aprobadaPorNombre} el {formatearFechaHora(c.fechaRespuesta)}. Tu abogado te contactará para los siguientes pasos.</p>
+          {/* Solo viene al aprobar; después, el link está en el correo de confirmación */}
+          {c.linkCaso && (
+            <>
+              <p className="mt-1">Ya puedes seguir los avances, documentos y fechas de tu caso en línea. También te mandamos el link por correo.</p>
+              <a href={c.linkCaso} className="btn-primary mt-3">Ver mi caso</a>
+            </>
+          )}
+        </div>
+      )}
+      {c.estado === 'aprobada' && (
+        <AbonoCliente codigo={codigo} t={t} abono={c.abono} resultado={params.get('pago')} onActualizar={() => recargar({ silenciosa: true })} />
+      )}
 
       <div className="mt-6 card p-5 sm:p-8">
         {(plan || c.planElegido) && <h2 className="mb-4 font-heading text-xl font-semibold text-primary-900">{plan ? `Detalle del plan ${plan.nombre}` : `Elegiste el plan ${c.planElegido}`}</h2>}
@@ -94,21 +115,6 @@ export default function CotizacionCliente() {
         )}
       </div>
 
-      {c.estado === 'aprobada' && (
-        <div className="mt-6 rounded-lg bg-success-50 px-4 py-3 text-sm text-success-800">
-          <p>Aprobada por {c.aprobadaPorNombre} el {formatearFechaHora(c.fechaRespuesta)}. Tu abogado te contactará para los siguientes pasos.</p>
-          {/* Solo viene al aprobar; después, el link está en el correo de confirmación */}
-          {c.linkCaso && (
-            <>
-              <p className="mt-1">Ya puedes seguir los avances, documentos y fechas de tu caso en línea. También te mandamos el link por correo.</p>
-              <a href={c.linkCaso} className="btn-primary mt-3">Ver mi caso</a>
-            </>
-          )}
-        </div>
-      )}
-      {c.estado === 'aprobada' && (
-        <AbonoCliente codigo={codigo} t={t} abono={c.abono} resultado={params.get('pago')} onActualizar={() => recargar({ silenciosa: true })} />
-      )}
       {c.estado === 'rechazada' && <p className="mt-6 rounded-lg bg-secondary-100 px-4 py-3 text-sm text-secondary-700">Registramos que no seguirás con esta cotización. Gracias por avisarnos.</p>}
       {c.estado === 'vencida' && <p className="mt-6 rounded-lg bg-warning-50 px-4 py-3 text-sm text-warning-800">Esta cotización venció. Responde el correo y te enviamos una actualizada.</p>}
       {c.estado === 'anulada' && <p className="mt-6 rounded-lg bg-secondary-100 px-4 py-3 text-sm text-secondary-700">Esta cotización fue anulada por el estudio.</p>}

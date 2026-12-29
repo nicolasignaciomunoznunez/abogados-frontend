@@ -1,5 +1,6 @@
 import { ESTADOS_CASO, TIPOS_FECHA, esLink, fechaLarga, separarFechas } from '../domain/casos';
 import { formatearBytes, formatearFecha } from '../utils/formato';
+import ComprobanteAbono from './ComprobanteAbono';
 import { Insignia } from './ui/Basicos';
 
 function Fecha({ f }) {
@@ -20,7 +21,7 @@ function Fecha({ f }) {
 
 // Lo que ve el cliente de su caso, igual por link que con cuenta. onDescargar(documento) baja el archivo.
 export default function PortalCaso({ datos, onDescargar }) {
-  const { caso: c, avances, documentos, fechas } = datos;
+  const { caso: c, avances, documentos, fechas, abono } = datos;
   const { proximas, pasadas } = separarFechas(fechas);
   const estado = ESTADOS_CASO[c.estado];
 
@@ -37,6 +38,8 @@ export default function PortalCaso({ datos, onDescargar }) {
         {c.tribunal && <div><dt className="text-secondary-500">Tribunal</dt><dd>{c.tribunal}</dd></div>}
         {c.rolCausa && <div><dt className="text-secondary-500">Rol</dt><dd>{c.rolCausa}</dd></div>}
       </dl>
+
+      {abono && <ComprobanteAbono abono={abono} />}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-5">
         <div className="space-y-8 lg:order-2 lg:col-span-2">
