@@ -53,7 +53,7 @@ export default function paginasSeo() {
         fs.writeFileSync(`${carpeta}.html`, pagina);
       }
 
-      const robots = ['User-agent: *', 'Disallow: /panel', 'Disallow: /mi-cuenta', 'Disallow: /seguimiento/', 'Disallow: /cotizacion/'];
+      const robots = ['User-agent: *', 'Disallow: /panel', 'Disallow: /mi-cuenta', 'Disallow: /seguimiento/', 'Disallow: /cotizacion/', 'Disallow: /caso/', 'Disallow: /reunion/'];
       if (sitio) {
         const urls = [...OTRAS_PAGINAS, ...Object.keys(SEO).filter((r) => !SEO[r].fueraDelMapa)].map((r) => `  <url><loc>${escapar(sitio + r)}</loc></url>`);
         fs.writeFileSync(path.join(salida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);

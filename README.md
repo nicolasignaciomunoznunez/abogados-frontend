@@ -51,6 +51,7 @@ Los permisos del frontend son solo de interfaz: la seguridad real está en la AP
 - `src/services/estudio.js`: un objeto por recurso de la API.
 - `src/domain/`: estados, etiquetas y cálculos espejo del backend (totales, cuotas, validación del formulario, RUT).
 - `plugins/paginasSeo.js`: en el build crea un HTML con título y descripción propios por cada página de `src/domain/seo.js`, más `robots.txt` y `sitemap.xml` (dominio: `VITE_SITE_URL` o, en Vercel, el de producción).
+- `plugins/cabeceras.js`: en el build agrega a `dist/_headers` las cabeceras de seguridad (Cloudflare Pages). La política de contenido usa `VITE_API_URL`; un servicio externo nuevo (analítica, mapas) hay que sumarlo ahí o el navegador lo bloquea.
 - `src/components/ui/`: piezas copiadas de InfraExpert (Modal, Campo, DialogoConfirmacion...).
 
 ## Pendiente
